@@ -321,7 +321,7 @@ async def generate_cv_pdf(job_description: str, company: str, role: str) -> str:
         return "WeasyPrint is not installed. Install it with: uv pip install weasyprint"
 
     result_dict = result.model_dump()
-    pdf_bytes = make_pdf(result_dict, company, role)
+    pdf_bytes = make_pdf(result_dict, company, role, job_text=job_description)
 
     from pathlib import Path
 
