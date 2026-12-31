@@ -41,6 +41,10 @@ class Experience(BaseModel):
     location: str = ""
     context: str = ""
     bullets: list[str]
+    # How many bullets the PDF may use. Fitting to one page never cuts an experience
+    # below min_bullets while a less important one can still give up space.
+    max_bullets: int = 4
+    min_bullets: int = 2
 
 
 class CV(BaseModel):

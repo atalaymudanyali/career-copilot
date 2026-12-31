@@ -4,6 +4,8 @@ from pathlib import Path
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
+from career_copilot.services.data_loader import load_cv
+
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent.parent.parent / "templates")
 
 
@@ -18,4 +20,9 @@ def _linkify(text):
     return Markup(result)
 
 
+def _default_bullet_limits() -> dict[str, int]:
+    return {exp.id: exp.max_bullets for exp in load_cv().experience}
+
+
 templates.env.filters["linkify"] = _linkify
+templates.env.globals["default_bullet_limits"] = _default_bullet_limits

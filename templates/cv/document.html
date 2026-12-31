@@ -17,7 +17,7 @@
 
         body {
             font-family: Arial, sans-serif;
-            font-size: 10pt;
+            font-size: {{ text_pt }}pt;
             line-height: 1.25;
             color: #1A1A1A;
         }
@@ -94,7 +94,7 @@
         .exp-location {
             color: #444;
             font-weight: normal;
-            font-size: 10pt;
+            font-size: {{ text_pt }}pt;
         }
 
         .exp-dates {
@@ -105,7 +105,7 @@
         }
 
         .exp-context {
-            font-size: 10pt;
+            font-size: {{ text_pt }}pt;
             color: #1A1A1A;
             margin-bottom: 1pt;
         }
@@ -168,7 +168,7 @@
 
         /* ── Skills ── */
         .skill-row {
-            font-size: 10pt;
+            font-size: {{ text_pt }}pt;
             line-height: 1.35;
             color: #1A1A1A;
         }
@@ -180,7 +180,7 @@
 
         /* ── Summary ── */
         .summary-text {
-            font-size: 10pt;
+            font-size: {{ text_pt }}pt;
             color: #1A1A1A;
             line-height: 1.4;
         }
@@ -235,22 +235,16 @@
     <div class="exp-context">{{ exp.context }}</div>
     {% endif %}
     <ul class="bullet-list">
-        {% if bullets_by_source.get(exp.id) %}
-            {% for bullet_text in bullets_by_source[exp.id] %}
-            <li>{{ bullet_text }}</li>
-            {% endfor %}
-        {% else %}
-            {% for bullet_text in exp.bullets %}
-            <li>{{ bullet_text }}</li>
-            {% endfor %}
-        {% endif %}
+        {% for bullet_text in bullets_by_source[exp.id] %}
+        <li>{{ bullet_text }}</li>
+        {% endfor %}
     </ul>
 </div>
 {% endfor %}
 {% endif %}
 
 <!-- Projects -->
-{% if permanent_projects or project_bullets %}
+{% if permanent_projects %}
 <div class="section-title">Projects</div>
 {% for proj in permanent_projects %}
 <div class="entry">
@@ -266,13 +260,6 @@
     </ul>
 </div>
 {% endfor %}
-{% if project_bullets %}
-<ul class="bullet-list">
-    {% for bullet_text in project_bullets %}
-    <li>{{ bullet_text }}</li>
-    {% endfor %}
-</ul>
-{% endif %}
 {% endif %}
 
 <!-- Education -->
@@ -321,7 +308,7 @@
 <div class="skill-row">
     <span class="skill-label">Languages:</span>
     {% for lang in cv.languages_spoken %}
-    {{ lang.language }} ({{ lang.level }}){% if not loop.last %},{% endif %}
+    {{ lang.language }} – {{ lang.level }}{% if not loop.last %},{% endif %}
     {% endfor %}
 </div>
 {% endif %}

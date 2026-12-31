@@ -22,7 +22,7 @@ from career_copilot.services.favorites import (
     toggle_favorite,
 )
 from career_copilot.services.filenames import content_disposition
-from career_copilot.services.pdf import generate_cv_pdf
+from career_copilot.services.pdf import build_cv, generate_cv_pdf
 from career_copilot.services.retrieval import retrieve
 from career_copilot.services.tailoring import get_source_chunks, tailor_rag
 from career_copilot.services.tailoring_versions import (
@@ -511,18 +511,9 @@ async def dashboard_delete_version(
     )
 
 
-@router.get("/dashboard/{application_id}/cv.pdf")
-async def download_cv_pdf(
-    application_id: int,
-    session: AsyncSession = Depends(get_session),
-):
-    application = await get_application(session, application_id)
-    if not application or not application.tailoring_result:
-        return HTMLResponse("Application not found or not yet tailored", status_code=404)
-
-    favorites = await list_favorites(session, application_id)
-    fav_texts = {f.bullet_text for f in favorites}
-
+async def _cv_inputs(session: AsyncSession, application) -> tuple[dict, dict]:
+    """The tailoring result with every starred bullet in it, and the PDF options."""
+    favorites = await list_favorites(session, application.id)
     result = dict(application.tailoring_result)
     result["tailored_bullets"] = list(result.get("tailored_bullets", []))
     existing_texts = {b["text"] for b in result["tailored_bullets"]}
@@ -535,23 +526,49 @@ async def download_cv_pdf(
                     "relevance": fav.relevance,
                 }
             )
+    options = {
+        "favorite_texts": {f.bullet_text for f in favorites},
+        "bullet_limits": application.tailoring_result.get("bullet_limits") or {},
+    }
+    return result, options
 
-    bl = application.tailoring_result.get("bullet_limits") or {}
+
+@router.get("/dashboard/{application_id}/cv.pdf")
+async def download_cv_pdf(
+    application_id: int,
+    session: AsyncSession = Depends(get_session),
+):
+    application = await get_application(session, application_id)
+    if not application or not application.tailoring_result:
+        return HTMLResponse("Application not found or not yet tailored", status_code=404)
+
+    result, options = await _cv_inputs(session, application)
     # WeasyPrint is synchronous and CPU-heavy; running it in a worker thread keeps the
     # event loop free so other requests aren't blocked while the PDF renders.
     pdf_bytes = await run_in_threadpool(
-        generate_cv_pdf,
-        result,
-        application.company,
-        application.role,
-        favorite_texts=fav_texts,
-        bullet_limits=bl,
+        generate_cv_pdf, result, application.company, application.role, **options
     )
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
         headers={"Content-Disposition": content_disposition(application.company, application.role)},
     )
+
+
+@router.get("/dashboard/{application_id}/cv-fit")
+async def dashboard_cv_fit(
+    request: Request,
+    application_id: int,
+    session: AsyncSession = Depends(get_session),
+):
+    """What fitting to one page did: shown next to the download button."""
+    application = await get_application(session, application_id)
+    if not application or not application.tailoring_result:
+        return HTMLResponse("Application not found or not yet tailored", status_code=404)
+
+    result, options = await _cv_inputs(session, application)
+    cv = await run_in_threadpool(build_cv, result, application.company, application.role, **options)
+    return templates.TemplateResponse(request, "dashboard/_cv_fit.html", {"cv": cv})
 
 
 @router.post("/dashboard/{application_id}/bullet-limits")
