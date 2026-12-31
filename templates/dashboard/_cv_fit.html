@@ -1,0 +1,14 @@
+<div class="text-xs {{ 'text-slate-500' if cv.pages == 1 else 'text-red-400' }}">
+    PDF: {{ cv.pages }} page{{ '' if cv.pages == 1 else 's' }}
+    {% for bullets in cv.bullets.values() %}{% if loop.first %}&middot; bullets per job: {% else %} + {% endif %}{{ bullets|length }}{% endfor %}
+    {% if cv.left_out %}
+    <details class="inline-block align-top ml-1">
+        <summary class="cursor-pointer hover:text-slate-300">{{ cv.left_out|length }} left out to fit</summary>
+        <ul class="mt-1 space-y-1">
+            {% for b in cv.left_out %}
+            <li>{% if b.starred %}<span class="text-amber-400">&#9733;</span> {% endif %}{{ b.text }}</li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+</div>

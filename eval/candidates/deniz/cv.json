@@ -1,0 +1,84 @@
+{
+  "name": "Deniz Korkmaz",
+  "contact": {
+    "email": "deniz@example.com"
+  },
+  "skills": {
+    "languages": [
+      "Java",
+      "Go",
+      "PHP",
+      "Python",
+      "Kotlin",
+      "SQL"
+    ],
+    "frameworks": [
+      "Spring Boot"
+    ],
+    "databases": [
+      "PostgreSQL",
+      "MySQL",
+      "Redis"
+    ],
+    "tools": [
+      "Kafka",
+      "Docker",
+      "GitHub Actions",
+      "Bash"
+    ]
+  },
+  "experience": [
+    {
+      "id": "kuzey-pay",
+      "role": "Backend Developer",
+      "company": "Kuzey Pay",
+      "dates": "2023 – 2025",
+      "context": "Payment company that handles card payments for about 900 small online shops. Team of six.",
+      "bullets": [
+        "Built the refund service in Java and Spring Boot, including partial refunds and a daily check against the bank's file",
+        "Split one very large PostgreSQL table by month, which cut the monthly report from 40 minutes to 6",
+        "Added idempotency keys to the payment endpoint so a repeated request cannot charge a card twice",
+        "Wrote the on-call guides and took one on-call week in every six"
+      ]
+    },
+    {
+      "id": "lojistra",
+      "role": "Software Developer",
+      "company": "Lojistra",
+      "dates": "2021 – 2023",
+      "context": "Delivery planning software for regional courier companies.",
+      "bullets": [
+        "Moved driver location updates from polling to Kafka, about 2,000 messages a second at the busiest time",
+        "Wrote a Go service that suggests the next stop for each courier",
+        "Set up Docker images and GitHub Actions for nine services, cutting a release from an afternoon to 20 minutes",
+        "Interviewed dispatchers at two courier companies and turned their notes into the team's work list"
+      ]
+    },
+    {
+      "id": "belde-yazilim",
+      "role": "Junior Developer",
+      "company": "Belde Yazılım",
+      "dates": "2019 – 2021",
+      "context": "Web software used by 14 town councils for permits and complaints.",
+      "bullets": [
+        "Maintained a PHP and MySQL permit form used by town staff",
+        "Closed an SQL injection hole in the complaint search page and switched the whole module to parameterised queries",
+        "Trained 30 council employees and rewrote the staff manual in plain language",
+        "Added Redis caching to the public map page"
+      ]
+    },
+    {
+      "id": "campus-helpdesk",
+      "role": "Student IT Assistant",
+      "company": "Campus Help Desk",
+      "dates": "2017 – 2019",
+      "context": "Part-time job next to university studies.",
+      "bullets": [
+        "Answered about 25 support tickets a day from students and staff",
+        "Wrote Bash scripts that set up new lab computers",
+        "Kept the inventory of 400 laptops and ordered spare parts",
+        "Taught a weekly beginner Python class for 15 students"
+      ]
+    }
+  ]
+}

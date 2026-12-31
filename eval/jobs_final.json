@@ -1,0 +1,266 @@
+[
+  {
+    "id": "deniz-1",
+    "candidate": "deniz",
+    "title": "Backend Engineer, Payments",
+    "text": "Backend Engineer, Payments\n\nYou will build the services that move money between shops and banks. Correct bookkeeping matters more to us than speed of delivery. You know Java and a relational database, and you understand why a payment must never happen twice. Experience with PCI DSS audits is required.",
+    "relevant": [
+      "kuzey-pay:context",
+      "kuzey-pay:bullet:0",
+      "kuzey-pay:bullet:2",
+      "project:ledger-lite"
+    ]
+  },
+  {
+    "id": "deniz-2",
+    "candidate": "deniz",
+    "title": "Platform Engineer",
+    "text": "Platform Engineer\n\nOur 40 developers wait too long for their code to go live. You will own our build and release pipeline, package services in containers and automate the setup of machines. AWS and Kubernetes are a must. You will share the on-call rota.",
+    "relevant": [
+      "lojistra:bullet:2",
+      "kuzey-pay:bullet:3",
+      "campus-helpdesk:bullet:1"
+    ]
+  },
+  {
+    "id": "deniz-3",
+    "candidate": "deniz",
+    "title": "Streaming Systems Engineer",
+    "text": "Streaming Systems Engineer\n\nWe collect live positions from 12,000 trucks. You will design event pipelines, write small fast services and keep them healthy under heavy load. Go or Rust, and Kafka or Pulsar. Experience with Flink is a plus.",
+    "relevant": [
+      "lojistra:bullet:0",
+      "lojistra:bullet:1",
+      "lojistra:context",
+      "project:tidy-limiter"
+    ]
+  },
+  {
+    "id": "deniz-4",
+    "candidate": "deniz",
+    "title": "Technical Trainer",
+    "text": "Technical Trainer\n\nTeach our customers how to use our software. You will run classes for people who are not technical, prepare learning materials and improve them from feedback. Fluent German required.",
+    "relevant": [
+      "belde-yazilim:bullet:2",
+      "campus-helpdesk:bullet:3"
+    ]
+  },
+  {
+    "id": "deniz-5",
+    "candidate": "deniz",
+    "title": "Application Security Engineer",
+    "text": "Application Security Engineer\n\nFind and fix weaknesses in our web applications before others do. You review code, know the common web attacks and build protections against abuse of our public endpoints. OSCP certificate and penetration testing experience required.",
+    "relevant": [
+      "belde-yazilim:bullet:1",
+      "project:tidy-limiter"
+    ]
+  },
+  {
+    "id": "deniz-6",
+    "candidate": "deniz",
+    "title": "Database Engineer",
+    "text": "Database Engineer\n\nOur reports are slow and our tables keep growing. You will tune PostgreSQL, plan how data is split and stored, and help teams design tables that keep data correct. Experience with Oracle migrations is a plus.",
+    "relevant": [
+      "kuzey-pay:bullet:1",
+      "project:ledger-lite",
+      "belde-yazilim:bullet:3"
+    ]
+  },
+  {
+    "id": "deniz-7",
+    "candidate": "deniz",
+    "title": "IT Support Team Lead",
+    "text": "IT Support Team Lead\n\nLead a team of five that helps 1,200 employees. You will handle incoming requests, look after devices and stock, write clear guides and train new colleagues. Three years of team leadership and Microsoft Intune required.",
+    "relevant": [
+      "campus-helpdesk:bullet:0",
+      "campus-helpdesk:bullet:1",
+      "campus-helpdesk:bullet:2",
+      "belde-yazilim:bullet:2",
+      "kuzey-pay:bullet:3"
+    ]
+  },
+  {
+    "id": "deniz-8",
+    "candidate": "deniz",
+    "title": "Product Engineer, Logistics",
+    "text": "Product Engineer, Logistics\n\nJoin a small team building route planning for delivery firms. You will visit customers, find out what slows them down and then build it yourself. You enjoy talking to users as much as writing code. React experience required.",
+    "relevant": [
+      "lojistra:context",
+      "lojistra:bullet:1",
+      "lojistra:bullet:3",
+      "lojistra:bullet:0"
+    ]
+  },
+  {
+    "id": "ece-1",
+    "candidate": "ece",
+    "title": "Senior React Developer",
+    "text": "Senior React Developer\n\nBuild the next version of our video course website. You write clean React and TypeScript and care about how fast pages open on a slow phone. GraphQL and 5+ years of experience required.",
+    "relevant": [
+      "sesli-kitap:bullet:0",
+      "sesli-kitap:bullet:2",
+      "project:calm-kit",
+      "project:clinic-queue"
+    ]
+  },
+  {
+    "id": "ece-2",
+    "candidate": "ece",
+    "title": "Accessibility Specialist",
+    "text": "Accessibility Specialist\n\nMake our bank's website work for everyone. You know how people with disabilities use the web, test with them and guide developers towards accessible components. WCAG audit certificate required.",
+    "relevant": [
+      "sesli-kitap:bullet:1",
+      "project:calm-kit"
+    ]
+  },
+  {
+    "id": "ece-3",
+    "candidate": "ece",
+    "title": "iOS Engineer",
+    "text": "iOS Engineer\n\nOur app for nurses must work in basements without signal. You will build new screens, take care of saving data on the phone and look after store releases. SwiftUI required, Bluetooth experience is a plus.",
+    "relevant": [
+      "okul-app:bullet:0",
+      "okul-app:bullet:1",
+      "okul-app:bullet:2",
+      "project:tide-times"
+    ]
+  },
+  {
+    "id": "ece-4",
+    "candidate": "ece",
+    "title": "Design System Lead",
+    "text": "Design System Lead\n\nSix teams draw six different buttons. You will create one shared library of interface parts, document it and help teams adopt it. Figma and Storybook required. Experience leading a team of designers is needed.",
+    "relevant": [
+      "vitrin:bullet:1",
+      "project:calm-kit"
+    ]
+  },
+  {
+    "id": "ece-5",
+    "candidate": "ece",
+    "title": "Growth Product Manager",
+    "text": "Growth Product Manager\n\nOwn the path from first visit to paying customer. You run experiments, read the numbers and decide what to change next. Experience with SQL and paid advertising is required.",
+    "relevant": [
+      "sesli-kitap:bullet:3",
+      "gazete:bullet:2"
+    ]
+  },
+  {
+    "id": "ece-6",
+    "candidate": "ece",
+    "title": "Freelance Web Designer for Hospitality",
+    "text": "Freelance Web Designer for Hospitality\n\nWe help cafés and guest houses get online. You talk to the owner, make the design, build the site and connect reservations. Shopify experience is a plus.",
+    "relevant": [
+      "vitrin:context",
+      "vitrin:bullet:0",
+      "vitrin:bullet:2",
+      "vitrin:bullet:3"
+    ]
+  },
+  {
+    "id": "ece-7",
+    "candidate": "ece",
+    "title": "Localisation Engineer",
+    "text": "Localisation Engineer\n\nBring our app to twelve new countries. You make screens work in every language and writing direction, and check texts with translators. Experience with Phrase or Lokalise is required.",
+    "relevant": [
+      "okul-app:bullet:3",
+      "gazete:bullet:0"
+    ]
+  },
+  {
+    "id": "ece-8",
+    "candidate": "ece",
+    "title": "Children's Learning Games Developer",
+    "text": "Children's Learning Games Developer\n\nCreate playful browser games that help pupils practise reading and maths. You work with teachers and test ideas in classrooms. Unity and C# required.",
+    "relevant": [
+      "project:type-garden",
+      "okul-app:context"
+    ]
+  },
+  {
+    "id": "baran-1",
+    "candidate": "baran",
+    "title": "Machine Learning Engineer, Forecasting",
+    "text": "Machine Learning Engineer, Forecasting\n\nSupermarkets throw away too much food. You will predict how much of each item will sell, put models into production and keep them running. Python required. Experience with Spark and MLOps on Azure is required.",
+    "relevant": [
+      "pazaryolu:bullet:0",
+      "pazaryolu:bullet:3"
+    ]
+  },
+  {
+    "id": "baran-2",
+    "candidate": "baran",
+    "title": "Data Engineer",
+    "text": "Data Engineer\n\nTake care of the pipelines behind our sensor platform. You will load large amounts of readings every day, catch bad data early and keep cloud costs under control. Airflow and SQL required, Snowflake is a plus.",
+    "relevant": [
+      "enerji-veri:bullet:0",
+      "enerji-veri:bullet:1",
+      "enerji-veri:bullet:2",
+      "enerji-veri:context"
+    ]
+  },
+  {
+    "id": "baran-3",
+    "candidate": "baran",
+    "title": "Search Engineer",
+    "text": "Search Engineer\n\nCustomers type what they mean, not the product's name. You will improve how our shop finds the right item, using language models and vectors. Elasticsearch and 4+ years of experience required.",
+    "relevant": [
+      "pazaryolu:bullet:1",
+      "pazaryolu:context"
+    ]
+  },
+  {
+    "id": "baran-4",
+    "candidate": "baran",
+    "title": "Healthcare Analyst",
+    "text": "Healthcare Analyst\n\nHelp our clinics shorten waiting lists. You turn messy records into clear charts, find the reasons for delays and explain them to doctors and nurses. Power BI and knowledge of SAP Health required.",
+    "relevant": [
+      "hastane:context",
+      "hastane:bullet:0",
+      "hastane:bullet:1",
+      "hastane:bullet:2",
+      "hastane:bullet:3"
+    ]
+  },
+  {
+    "id": "baran-5",
+    "candidate": "baran",
+    "title": "Privacy Analyst",
+    "text": "Privacy Analyst\n\nMake sure personal data in our data warehouse is protected. You check who can see what, remove identifying details and advise teams on GDPR. Law degree or CIPP/E certificate preferred.",
+    "relevant": [
+      "enerji-veri:bullet:3"
+    ]
+  },
+  {
+    "id": "baran-6",
+    "candidate": "baran",
+    "title": "User Researcher, Public Transport",
+    "text": "User Researcher, Public Transport\n\nFind out why people do or do not take the tram. You will plan and hold interviews, run surveys and present what you learn to the city. Experience with eye tracking is a plus.",
+    "relevant": [
+      "anket:context",
+      "anket:bullet:0",
+      "anket:bullet:1",
+      "anket:bullet:2",
+      "anket:bullet:3",
+      "hastane:bullet:3"
+    ]
+  },
+  {
+    "id": "baran-7",
+    "candidate": "baran",
+    "title": "Computer Vision Engineer",
+    "text": "Computer Vision Engineer\n\nOur cameras sort fruit by quality. You will train image models with small sets of labelled pictures and run them on devices in the factory. PyTorch required. C++ and NVIDIA Jetson experience required.",
+    "relevant": [
+      "project:bird-watch"
+    ]
+  },
+  {
+    "id": "baran-8",
+    "candidate": "baran",
+    "title": "Pricing Analyst",
+    "text": "Pricing Analyst\n\nSet better prices for 15,000 spare parts. You design tests, estimate how demand reacts and convince sales colleagues with clear results. Excel and SQL required, SAP is a plus.",
+    "relevant": [
+      "pazaryolu:bullet:2",
+      "pazaryolu:bullet:0"
+    ]
+  }
+]

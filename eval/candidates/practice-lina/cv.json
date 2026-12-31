@@ -1,0 +1,67 @@
+{
+  "name": "Lina Sezer",
+  "contact": {
+    "email": "practice-lina@example.com"
+  },
+  "skills": {
+    "languages": [
+      "Python",
+      "JavaScript",
+      "Bash"
+    ],
+    "frameworks": [
+      "Playwright",
+      "Flask"
+    ],
+    "databases": [
+      "SQLite",
+      "MySQL"
+    ],
+    "tools": [
+      "Jenkins",
+      "Terraform",
+      "Grafana",
+      "Jira"
+    ]
+  },
+  "experience": [
+    {
+      "id": "tiketo",
+      "role": "QA Engineer",
+      "company": "Tiketo",
+      "dates": "2023 – 2025",
+      "context": "Online ticket shop for concerts and theatres, with heavy traffic when a big show goes on sale.",
+      "bullets": [
+        "Wrote 140 Playwright browser checks for the seat map and checkout",
+        "Ran load tests before large ticket sales and found that the seat lock failed above 300 buyers",
+        "Moved nightly test runs from one computer to Jenkins, so results were ready by 07:00",
+        "Led the weekly bug meeting with developers and the support team"
+      ]
+    },
+    {
+      "id": "marmara-hosting",
+      "role": "Junior System Administrator",
+      "company": "Marmara Hosting",
+      "dates": "2021 – 2023",
+      "context": "Web hosting company that looks after servers for small businesses.",
+      "bullets": [
+        "Described 60 customer servers in Terraform instead of setting them up by hand",
+        "Built Grafana dashboards and alerts for disk space and response time",
+        "Restored customer websites from backup and practised a full restore twice a year",
+        "Answered customer calls about email and domain problems"
+      ]
+    },
+    {
+      "id": "evrak",
+      "role": "Office Assistant",
+      "company": "Evrak Law Office",
+      "dates": "2020 – 2021",
+      "context": "",
+      "bullets": [
+        "Scanned and sorted 8,000 paper case files into a searchable archive",
+        "Planned court dates and meetings for four lawyers",
+        "Wrote a Python script that renamed scanned files by case number"
+      ]
+    }
+  ]
+}

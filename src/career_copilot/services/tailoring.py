@@ -19,6 +19,7 @@ from career_copilot.services.skills import (
     load_equivalents,
     split_gaps,
 )
+from career_copilot.services.wording import guard_bullets, guard_summary
 
 logger = logging.getLogger(__name__)
 
@@ -30,13 +31,25 @@ def _gap_context() -> tuple[dict[str, str], str]:
     return index, format_equivalents(equivalents)
 
 
-def _final_result(result: TailoringResult, valid_bullets, index: dict[str, str]):
+def _final_result(
+    result: TailoringResult,
+    valid_bullets: list[TailoredBullet],
+    index: dict[str, str],
+    chunks: list[SourceChunk],
+) -> TailoringResult:
+    bullets, refused = guard_bullets(valid_bullets, chunks)
+    for bullet, reason in refused:
+        logger.warning("Kept original wording, '%s' is not in source: %s", reason, bullet.text)
+    summary, dropped = guard_summary(result.why_i_fit, chunks)
+    for sentence, reason in dropped:
+        logger.warning("Dropped summary sentence, '%s' is not in the CV: %s", reason, sentence)
+
     missing, covered = split_gaps(result.gaps, index)
     for item in covered:
         logger.info("Gap covered by candidate data: %s (%s)", item.gap, item.covered_by)
     return TailoringResult(
-        tailored_bullets=valid_bullets,
-        why_i_fit=result.why_i_fit,
+        tailored_bullets=bullets,
+        why_i_fit=summary,
         gaps=missing,
         covered_gaps=covered,
     )
@@ -88,7 +101,7 @@ async def tailor(job_description: str, client: OllamaClient | None = None) -> Ta
             bullet.text,
         )
 
-    return _final_result(result, valid_bullets, index)
+    return _final_result(result, valid_bullets, index, chunks)
 
 
 async def tailor_rag(
@@ -135,7 +148,7 @@ async def tailor_rag(
             bullet.text,
         )
 
-    return _final_result(result, valid_bullets, index)
+    return _final_result(result, valid_bullets, index, all_chunks)
 
 
 def get_source_chunks() -> list[SourceChunk]:
