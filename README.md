@@ -296,6 +296,8 @@ uv run python eval/measure.py report final   # needs no model and no database
 - [x] **V2** — Application tracker, dashboard (Jinja2/HTMX), pipeline view, PDF export
 - [x] **V3** — MCP server (10 tools for Claude/Cursor), page-fill fix, skill gap analysis
 - [x] **V4** — Dark theme redesign, tailoring versioning, bullet favorites with PDF priority, inline bullet editing, permanent projects, interests, 14 MCP tools
+- [x] **V5** — Wording guard, [measured results](#measured), project bullets picked per job ad, one-page PDF fitting
+- [x] **V6** (current) — The CV on the job page with editing, light and dark look; status tabs replace the pipeline view
 
 ## License
 
