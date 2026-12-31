@@ -5,7 +5,7 @@
     "github": "https://github.com/atalaymudanyali",
     "linkedin": "https://linkedin.com/in/atalaymudanyali"
   },
-  "summary": "Backend developer with production experience shipping an AI-powered app (Bondly) to the App Store and Google Play. Specialized in .NET Core and Java Spring Boot, with hands-on work integrating LLM APIs (GPT-4, Whisper, TTS), designing scalable REST APIs, and optimizing PostgreSQL data layers. Comfortable using AI-assisted development tools (Cursor, Claude) to accelerate delivery and maintain code quality.",
+  "summary": "Backend developer with production experience shipping an AI-powered app (Bondly) to the App Store. Specialized in .NET Core and Java Spring Boot, with hands-on work integrating LLM APIs (GPT-4, Whisper, TTS), designing scalable REST APIs, and building PostgreSQL data layers. Comfortable using AI-assisted development tools (Cursor, Claude) to accelerate delivery and maintain code quality.",
   "education": [
     {
       "degree": "B.Sc. Computer Engineering",
@@ -34,7 +34,7 @@
     "languages": ["C#", "Java", "Python", "C++", "JavaScript", "TypeScript", "SQL", "HTML/CSS"],
     "frameworks": [".NET Core", "Spring Boot", "FastAPI"],
     "ai_ml": ["OpenAI API (GPT-4, Whisper, TTS)", "RAG", "LLM API orchestration", "AI-assisted dev (Cursor, Claude)"],
-    "databases": ["PostgreSQL", "SQL Server", "MongoDB", "EF Core", "Spring Data JPA"],
+    "databases": ["PostgreSQL", "SQL Server", "EF Core", "Spring Data JPA"],
     "security": ["JWT (refresh rotation)", "OAuth (Google/Apple Sign-In)", "Spring Security", "AES encryption"],
     "tools": ["Docker", "Kubernetes", "Kafka/Redpanda", "Git", "Postman"]
   },
@@ -45,14 +45,14 @@
       "company": "Mobven — Young Talent 2025",
       "location": "Istanbul, Turkey",
       "dates": "July 2025 – September 2025",
-      "context": "Shipped Bondly — an AI-powered relationship coach app — to App Store, live in production with real users.",
+      "context": "Wrote most of the backend, in a two-person team, for Bondly — an AI-powered relationship coach app released on the App Store.",
       "bullets": [
         "Integrated OpenAI GPT-4, Whisper, and TTS APIs to enable conversational AI, real-time voice chat, and intelligent message orchestration in a production environment",
         "Reduced AI audio response latency from 10+ seconds to 2-5 seconds through async pipeline optimization and real-time cut-off handling that updates conversation history when users stop listening",
         "Designed scalable REST APIs in .NET Core using Clean Architecture; containerized services with Docker for consistent multi-environment deployments",
-        "Implemented secure authentication flows (Google & Apple Sign-In, JWT with refresh rotation) and AES encryption for sensitive payloads and media pipelines (audio/image)",
-        "Optimized PostgreSQL data layer with EF Core migrations, query tuning, and analytics support for conversational workloads",
-        "Built automated media cleanup workflows running every 15 minutes to maintain storage hygiene and ensure stable production performance",
+        "Implemented secure authentication flows (Google & Apple Sign-In, JWT with refresh rotation) and AES-256 encryption of API keys and database credentials in the app configuration",
+        "Built the PostgreSQL data layer with EF Core, including schema migrations and analytics support for conversational workloads",
+        "Automated the cleanup of expired audio files with a .NET background service so storage never fills up",
         "Used Cursor and Claude as AI-assisted development tools throughout the project to accelerate implementation and validate architectural decisions"
       ]
     },
@@ -67,7 +67,7 @@
         "Built backend features for a web-based exam platform using Java Spring Boot, RESTful APIs, and PostgreSQL",
         "Implemented user authentication and role-based access control with Spring Security, including OTP-based login",
         "Applied Onion Architecture and DTOs to improve modularity and separation of concerns",
-        "Wrote unit and integration tests; validated API endpoints with Postman in an agile team environment"
+        "Validated API endpoints with Postman in an agile team environment"
       ]
     }
   ],

@@ -26,8 +26,8 @@ PERMANENT_PROJECTS = [
         "title": "AI Triage Pipeline",
         "tech": "Python, FastAPI, Kafka/Redpanda, PostgreSQL, Docker, Kubernetes",
         "bullets": [
-            "Event-driven microservices pipeline: AI agent consumes support ticket"
-            " events from Kafka (Redpanda), triages through a multi-step LLM agent"
+            "Event-driven microservices pipeline: a consumer reads support ticket"
+            " events from Kafka (Redpanda), triages them in three fixed LLM steps"
             " with idempotent writes and dead-letter topic for failed events",
             "Two deployment paths with full observability: Docker Compose and"
             " Kubernetes (kind) with Prometheus metrics, pre-built Grafana"
