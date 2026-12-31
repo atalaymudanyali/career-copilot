@@ -2,7 +2,7 @@
 
 AI-powered career tool that tailors CV bullets to job descriptions — grounded exclusively in real experience.
 
-Paste a job description, get back your existing experience reordered and rephrased to match, with skill gaps identified. The tool **never invents** skills or experience; every output bullet traces back to a specific source in your CV data with a mandatory `source_id`.
+Paste a job description, get back your existing experience reordered and rephrased to match, with skill gaps identified. It is built to use only your real experience: every bullet must name its source in your CV data, and code puts your original wording back when a bullet contains a number or name its source doesn't. That catches some invented claims, not all of them ([measured below](#measured)), so read the result before you send it.
 
 ## Features
 
@@ -180,6 +180,7 @@ career-copilot/
 │       ├── ingestion.py           # Embed + store chunks
 │       ├── retrieval.py           # Semantic search via pgvector
 │       ├── tailoring.py           # Tailoring orchestration + validation
+│       ├── wording.py             # Checks bullets against their source text
 │       ├── applications.py        # Application CRUD operations
 │       ├── tailoring_versions.py  # Tailoring version CRUD
 │       ├── favorites.py           # Bullet favorites service
@@ -205,16 +206,64 @@ career-copilot/
 ├── claude-desktop-config.example.json  # Example MCP config for Claude Desktop
 ├── Dockerfile                     # Multi-stage build with uv + WeasyPrint
 ├── docker-compose.yml             # App + Postgres + pgvector
-└── tests/                         # pytest test suite (106 tests)
+└── tests/                         # pytest test suite (180 tests)
 ```
 
-## "Never Invent" Enforcement
+## Keeping to Real Experience
 
-This is the core design constraint, enforced at three levels:
+Four checks:
 
-1. **Prompt-level**: The system prompt explicitly instructs the LLM to only rephrase source chunks and list gaps for anything not found
-2. **Schema-level**: JSON output requires a `source_id` for every bullet (enforced via Ollama's `format: "json"`)
-3. **Validation-level**: Post-generation code checks every `source_id` resolves to a real chunk — unresolvable bullets are dropped with a warning
+1. **Prompt**: the model is told to rephrase source chunks only and to list anything missing as a gap
+2. **Schema**: every bullet must carry a `source_id`
+3. **Source check**: a bullet whose `source_id` doesn't exist is dropped. This can't tell whether the bullet matches that source
+4. **Wording guard**: a number or name that isn't in the bullet's own source puts the original wording back; in the summary, the sentence is dropped. Exaggeration in ordinary words ("helped" becoming "led") gets through
+
+## Measured
+
+One run on 24 made-up job ads and 3 made-up CVs on 2026-12-31, with `llama3.1:8b` and
+`nomic-embed-text` on an Apple M5 Pro laptop. The wording guard was finished on 5 separate practice
+ads first and not changed afterwards.
+
+| Measure | Result | |
+|---|---|---|
+| Relevant CV pieces found in the top 5 search results | **78%** | 20% if picked at random |
+| Runs that finished | 23 / 24 | one answer had its gaps in the wrong format |
+| Time per finished run | median 27.7 s, p95 37.6 s | the failed run took 50.8 s |
+
+How many texts claim something their source doesn't support (lower is better):
+
+| | Before the guard | After |
+|---|---|---|
+| CV summaries | 11 / 23 | **6 / 23** |
+| Bullets (5 random ones per run) | 17 / 115 | **13 / 115** |
+
+**What this shows**
+
+- **A valid source is not the same as a true sentence.** All 530 bullets named a real source, so the
+  source check rejected none, yet about 1 in 7 of those checked said something that source doesn't.
+- **The guard helps most with the summary.** It removed an invented "5+ years", AWS, Elasticsearch and
+  WCAG certificates. It can't see "leading teams" or a duty copied from the ad.
+- **It is sometimes too strict.** Of the 17 bullets it refused out of 530, 4 were fine; they went back
+  to the original wording. Of the 10 summary sentences it dropped, 5 were harmless.
+
+**How far to trust this**
+
+- An AI (Claude) wrote the CVs, the ads, the [relevance key](eval/RELEVANCE_RULES.md) and the
+  [wording rules](eval/WORDING_RULES.md), built the guard, and judged the wording. It had seen some of
+  the guard's log lines before judging, so the check was not blind. No person has checked it yet.
+- A second AI session (also Claude) judged 14 of the texts again and agreed on 12: all 10 bullets, but
+  only 2 of the 4 summaries. So the summary counts are the less certain ones.
+- The rules are strict: 4 of the bullets counted as unsupported, before and after, are true but take
+  a detail from another line of the same job.
+- With 23 summaries and 115 bullets the numbers are rough, and a second run would differ somewhat.
+- The test CVs have 25 pieces. The app picks the best 15, so for a short CV search changes little.
+
+Every raw answer and judgment is in [`eval/results/`](eval/results/). To see the scores again (the
+top of [`eval/measure.py`](eval/measure.py) explains how to set up a new run):
+
+```bash
+uv run python eval/measure.py report final   # needs no model and no database
+```
 
 ## Tech Stack
 
@@ -233,7 +282,7 @@ This is the core design constraint, enforced at three levels:
 | HTTP | httpx | Async HTTP client for Ollama API |
 | Config | pydantic-settings | Type-safe, env-driven configuration |
 | Container | Docker Compose | One-command deployment |
-| Tests | pytest | 106 tests with mocked external services |
+| Tests | pytest | 180 tests with mocked external services |
 | Lint | Ruff | Fast Python linter and formatter |
 
 ## Roadmap

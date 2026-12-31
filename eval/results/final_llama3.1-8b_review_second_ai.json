@@ -1,0 +1,19 @@
+{
+  "checked_by": "A second AI session (Claude), following WORDING_RULES.md. Not a person. Answers were written before comparing them with the first check, but this session had already seen the totals.",
+  "items": {
+    "deniz-4/8": {"before": "supported"},
+    "ece-7/20": {"before": "supported"},
+    "baran-7/13": {"before": "supported"},
+    "baran-6/9": {"before": "supported"},
+    "baran-5/10": {"before": "supported"},
+    "deniz-2/13": {"before": "supported"},
+    "deniz-7/8": {"before": "supported"},
+    "deniz-4/0": {"before": "supported", "note": "'with high relevance' is meaningless, but adds no fact"},
+    "ece-5/8": {"before": "supported"},
+    "ece-4/11": {"before": "supported"},
+    "deniz-5/fit": {"before": "job_ad", "note": "code review is nowhere in the CV"},
+    "baran-4/fit": {"before": "bigger", "note": "borderline: found the cause of delays, but the source does not say they developed the solution"},
+    "deniz-3/fit": {"before": "supported", "note": "borderline: words borrowed from the ad, backed by the Kafka, Go and on-call lines"},
+    "ece-1/fit": {"before": "number", "note": "5+ years of React and TypeScript; the CV shows them only from 2023"}
+  }
+}

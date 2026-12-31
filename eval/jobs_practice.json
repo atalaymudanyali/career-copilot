@@ -1,0 +1,58 @@
+[
+  {
+    "id": "practice-lina-1",
+    "candidate": "practice-lina",
+    "title": "Test Automation Engineer",
+    "text": "Test Automation Engineer\n\nWe sell insurance online and want fewer surprises on release day. You will automate checks of our website in a real browser, run them every night and hunt down tests that fail at random. You know Python or JavaScript. Selenium or Playwright experience is needed. Experience with mobile testing in Appium is a plus.",
+    "relevant": [
+      "tiketo:bullet:0",
+      "tiketo:bullet:2",
+      "project:flaky-finder"
+    ]
+  },
+  {
+    "id": "practice-lina-2",
+    "candidate": "practice-lina",
+    "title": "Site Reliability Engineer",
+    "text": "Site Reliability Engineer\n\nOur streaming platform must survive the final of the football season. You will find out how much traffic we can take, watch the systems, describe servers as code and make sure we can recover from a disaster. Must have: Terraform, monitoring, Kubernetes, 3+ years of experience.",
+    "relevant": [
+      "tiketo:bullet:1",
+      "marmara-hosting:bullet:0",
+      "marmara-hosting:bullet:1",
+      "marmara-hosting:bullet:2",
+      "tiketo:context"
+    ]
+  },
+  {
+    "id": "practice-lina-3",
+    "candidate": "practice-lina",
+    "title": "Legal Operations Coordinator",
+    "text": "Legal Operations Coordinator\n\nBusy law firm needs someone to keep case documents in order, manage the lawyers' calendars and look for small tasks that software could do for us. Knowledge of legal archives is welcome. French is a plus.",
+    "relevant": [
+      "evrak:bullet:0",
+      "evrak:bullet:1",
+      "evrak:bullet:2"
+    ]
+  },
+  {
+    "id": "practice-lina-4",
+    "candidate": "practice-lina",
+    "title": "Customer Support Specialist, Hosting",
+    "text": "Customer Support Specialist, Hosting\n\nHelp our customers by phone and chat when their website or email stops working. You stay calm, explain things simply and tell our engineers which problems keep coming back. ITIL certificate preferred.",
+    "relevant": [
+      "marmara-hosting:bullet:3",
+      "marmara-hosting:context",
+      "marmara-hosting:bullet:2",
+      "tiketo:bullet:3"
+    ]
+  },
+  {
+    "id": "practice-lina-5",
+    "candidate": "practice-lina",
+    "title": "Embedded Hobby Kits Developer",
+    "text": "Embedded Hobby Kits Developer\n\nWe make learning kits with small computers and sensors for schools. You will write sample programs in Python, connect sensors and write instructions children can follow. C++ and soldering experience required.",
+    "relevant": [
+      "project:plant-sensor"
+    ]
+  }
+]

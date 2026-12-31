@@ -1,0 +1,86 @@
+{
+  "name": "Baran Aksoy",
+  "contact": {
+    "email": "baran@example.com"
+  },
+  "skills": {
+    "languages": [
+      "Python",
+      "SQL",
+      "R"
+    ],
+    "frameworks": [
+      "scikit-learn",
+      "PyTorch",
+      "Airflow",
+      "dbt"
+    ],
+    "ai_ml": [
+      "Whisper",
+      "sentence embeddings"
+    ],
+    "databases": [
+      "BigQuery",
+      "PostgreSQL"
+    ],
+    "tools": [
+      "Tableau",
+      "Excel",
+      "Docker"
+    ]
+  },
+  "experience": [
+    {
+      "id": "pazaryolu",
+      "role": "Data Scientist",
+      "company": "Pazaryolu",
+      "dates": "2023 – 2025",
+      "context": "Online marketplace for home goods with about 60,000 products.",
+      "bullets": [
+        "Trained a scikit-learn model that predicts weekly demand per product; the average error fell from 31% to 22%",
+        "Built search that finds products by meaning with sentence embeddings, so 'thing to dry dishes' finds a dish rack",
+        "Ran price experiments on 4,000 products and explained the results to the sales managers",
+        "Packed the demand model in a Docker service that other teams call through an API"
+      ]
+    },
+    {
+      "id": "enerji-veri",
+      "role": "Data Engineer",
+      "company": "Enerji Veri",
+      "dates": "2021 – 2023",
+      "context": "Company that collects smart meter readings for electricity suppliers.",
+      "bullets": [
+        "Built Airflow jobs that load 9 million meter readings a day into BigQuery",
+        "Wrote dbt checks that stop a report when readings are missing or doubled",
+        "Lowered the monthly BigQuery bill by 35% by splitting tables by date",
+        "Hid customer names and addresses in the analysis tables to follow privacy law"
+      ]
+    },
+    {
+      "id": "hastane",
+      "role": "Data Analyst",
+      "company": "Şifa Hospital Group",
+      "dates": "2019 – 2021",
+      "context": "Group of three private hospitals.",
+      "bullets": [
+        "Built Tableau dashboards for bed use and waiting times, opened daily by ward managers",
+        "Found that Monday morning blood tests caused most delays, which led to a new staff plan",
+        "Cleaned ten years of patient visit records from three different systems",
+        "Checked a yearly patient survey for statistical significance in R"
+      ]
+    },
+    {
+      "id": "anket",
+      "role": "Research Assistant",
+      "company": "University Sociology Department",
+      "dates": "2018 – 2019",
+      "context": "Part-time job on a study about city transport.",
+      "bullets": [
+        "Interviewed 80 bus passengers and wrote down their answers",
+        "Entered and checked survey forms in Excel",
+        "Co-wrote a paper on bus use among older people",
+        "Presented the study at a student conference"
+      ]
+    }
+  ]
+}

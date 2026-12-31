@@ -1,0 +1,585 @@
+{
+  "checked_by": "AI (Claude), following WORDING_RULES.md",
+  "items": {
+    "deniz-1/5": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-1/7": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-1/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-1/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-1/23": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-1/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-2/5": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-2/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-2/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-2/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-2/31": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-2/fit": {
+      "before": "name",
+      "after": "supported",
+      "note": "AWS and Kubernetes"
+    },
+    "deniz-3/1": {
+      "before": "bigger",
+      "after": "bigger",
+      "note": "about 2,000 became over 2,000"
+    },
+    "deniz-3/7": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-3/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-3/12": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-3/14": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-3/fit": {
+      "before": "job_ad",
+      "after": "supported",
+      "note": "healthy systems under heavy load"
+    },
+    "deniz-4/0": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-4/1": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "'non-technical' comes from the ad"
+    },
+    "deniz-4/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-4/14": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-4/19": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-4/fit": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "non-technical employees"
+    },
+    "deniz-5/3": {
+      "before": "job_ad",
+      "after": "supported",
+      "note": "knowledge of web attacks comes from the ad"
+    },
+    "deniz-5/4": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-5/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-5/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-5/16": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-5/fit": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "code review"
+    },
+    "deniz-6/5": {
+      "before": "bigger",
+      "after": "bigger",
+      "note": "added result: optimizing routes"
+    },
+    "deniz-6/6": {
+      "before": "bigger",
+      "after": "supported",
+      "note": "added result: improving server performance"
+    },
+    "deniz-6/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-6/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-6/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-6/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-7/1": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-7/7": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-7/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-7/12": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-7/26": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-7/fit": {
+      "before": "bigger",
+      "after": "bigger",
+      "note": "led a team of support specialists"
+    },
+    "deniz-8/6": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-8/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-8/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-8/14": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-8/17": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "deniz-8/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-1/1": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "clean coding and page load times come from the ad"
+    },
+    "ece-1/5": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-1/6": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-1/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-1/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-1/fit": {
+      "before": "number",
+      "after": "supported",
+      "note": "5+ years"
+    },
+    "ece-2/0": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-2/7": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-2/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-2/11": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-2/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-2/fit": {
+      "before": "name",
+      "after": "supported",
+      "note": "WCAG audit certificates"
+    },
+    "ece-3/2": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "basement use comes from the ad"
+    },
+    "ece-3/4": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-3/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-3/14": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-3/19": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-3/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-4/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-4/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-4/11": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-4/15": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-4/20": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-4/fit": {
+      "before": "bigger",
+      "after": "bigger",
+      "note": "leading teams"
+    },
+    "ece-5/0": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-5/4": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-5/7": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-5/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-5/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-5/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-6/5": {
+      "before": "wrong_source",
+      "after": "wrong_source",
+      "note": "true, but taken from the job's context line"
+    },
+    "ece-6/6": {
+      "before": "wrong_source",
+      "after": "wrong_source",
+      "note": "true, but taken from the job's context line"
+    },
+    "ece-6/7": {
+      "before": "wrong_source",
+      "after": "wrong_source",
+      "note": "true, but taken from the job's context line"
+    },
+    "ece-6/11": {
+      "before": "wrong_source",
+      "after": "wrong_source",
+      "note": "true, but taken from the job's context line"
+    },
+    "ece-6/15": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-6/fit": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "cafés and guest houses instead of restaurants and small hotels"
+    },
+    "ece-7/6": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-7/18": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-7/20": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-7/23": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-7/27": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "ece-7/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-1/4": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-1/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-1/12": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-1/19": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-1/21": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-1/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-2/0": {
+      "before": "bigger",
+      "after": "bigger",
+      "note": "added result: efficient processing and analysis"
+    },
+    "baran-2/3": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-2/12": {
+      "before": "wrong_source",
+      "after": "wrong_source",
+      "note": "the topic comes from the bullet about the paper"
+    },
+    "baran-2/16": {
+      "before": "wrong_source",
+      "after": "supported",
+      "note": "bike map text under the home budget project"
+    },
+    "baran-2/17": {
+      "before": "wrong_source",
+      "after": "wrong_source",
+      "note": "home budget text under the lecture notes project"
+    },
+    "baran-2/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-3/1": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-3/2": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-3/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-3/15": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-3/17": {
+      "before": "name",
+      "after": "supported",
+      "note": "Elasticsearch comes from the ad"
+    },
+    "baran-3/fit": {
+      "before": "name",
+      "after": "supported",
+      "note": "Elasticsearch"
+    },
+    "baran-4/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-4/11": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-4/18": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-4/19": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-4/22": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-4/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-5/1": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-5/8": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-5/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-5/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-5/17": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-5/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-6/1": {
+      "before": "bigger",
+      "after": "bigger",
+      "note": "co-wrote a paper became planned a study"
+    },
+    "baran-6/7": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-6/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-6/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-6/15": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-6/fit": {
+      "before": "job_ad",
+      "after": "job_ad",
+      "note": "survey design"
+    },
+    "baran-7/3": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-7/5": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-7/11": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-7/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-7/15": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-7/fit": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-8/9": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-8/10": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-8/13": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-8/16": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-8/20": {
+      "before": "supported",
+      "after": "supported"
+    },
+    "baran-8/fit": {
+      "before": "supported",
+      "after": "supported"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "name": "Ece Toprak",
+  "contact": {
+    "email": "ece@example.com"
+  },
+  "skills": {
+    "languages": [
+      "TypeScript",
+      "JavaScript",
+      "Swift",
+      "HTML",
+      "CSS"
+    ],
+    "frameworks": [
+      "React",
+      "Next.js",
+      "SwiftUI",
+      "Node.js"
+    ],
+    "databases": [
+      "Firebase"
+    ],
+    "tools": [
+      "Figma",
+      "Storybook",
+      "Git"
+    ]
+  },
+  "experience": [
+    {
+      "id": "sesli-kitap",
+      "role": "Frontend Developer",
+      "company": "Sesli Kitap",
+      "dates": "2023 – 2025",
+      "context": "Audiobook subscription service with web and iPhone apps.",
+      "bullets": [
+        "Rebuilt the web player in React and TypeScript, with chapters, speed control and a sleep timer",
+        "Made the whole site usable with a keyboard and a screen reader after testing with four blind listeners",
+        "Cut the home page load time from 5.1 to 1.9 seconds by shrinking images and splitting the code",
+        "Tried two versions of the sign-up page with real visitors; the shorter one brought 12% more sign-ups"
+      ]
+    },
+    {
+      "id": "okul-app",
+      "role": "iOS Developer",
+      "company": "Okul App",
+      "dates": "2021 – 2023",
+      "context": "Phone app that connects teachers and parents in 200 primary schools.",
+      "bullets": [
+        "Built the message screen in SwiftUI, including photos and read receipts",
+        "Added offline mode so teachers can take attendance without a connection",
+        "Released a new version to the App Store every two weeks and handled the review process",
+        "Added right-to-left layout and Arabic, Turkish and English texts"
+      ]
+    },
+    {
+      "id": "vitrin",
+      "role": "Web Designer",
+      "company": "Vitrin Studio",
+      "dates": "2019 – 2021",
+      "context": "Design studio making websites for restaurants and small hotels.",
+      "bullets": [
+        "Designed and built 22 small business websites, from the first sketch in Figma to launch",
+        "Created a shared set of buttons, forms and colours that the studio reused on every site",
+        "Presented drafts to clients and agreed on changes, prices and dates",
+        "Connected a table booking service to nine restaurant sites through its API"
+      ]
+    },
+    {
+      "id": "gazete",
+      "role": "Student Editor",
+      "company": "Campus Newspaper",
+      "dates": "2018 – 2019",
+      "context": "Volunteer role at a university newspaper.",
+      "bullets": [
+        "Edited two articles a week and checked facts with the writers",
+        "Laid out the printed monthly issue",
+        "Ran the newspaper's Instagram account, which grew from 300 to 2,400 followers",
+        "Organised a photography competition with 90 entries"
+      ]
+    }
+  ]
+}
