@@ -1,11 +1,7 @@
-{% extends "base.html" %}
+{% extends "dashboard/_frame.html" %}
 
-{% block title %}Not Found — Career Copilot{% endblock %}
+{% block title %}Not found — Career Copilot{% endblock %}
 
 {% block content %}
-<div class="text-center py-16">
-    <h1 class="text-4xl font-bold text-slate-500 mb-4">404</h1>
-    <p class="text-slate-400 mb-6">Application not found.</p>
-    <a href="/dashboard" class="text-brand-400 hover:text-brand-300 font-medium transition">&larr; Back to Dashboard</a>
-</div>
+<div class="wrap" style="padding-block:60px"><h1>This job does not exist</h1><p><a href="/dashboard">Back to your jobs</a></p></div>
 {% endblock %}

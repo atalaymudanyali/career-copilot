@@ -1,0 +1,42 @@
+{% extends "dashboard/_frame.html" %}
+
+{% block title %}{{ app.company ~ " — " ~ app.role if app else "Your jobs" }} — Career Copilot{% endblock %}
+
+{% block content %}
+{% set query = "?status=" ~ status_filter if status_filter else "" %}
+<header class="band"><div class="wrap">
+    <div>
+        <h1><a href="/">Career Copilot</a></h1>
+        <p>{{ total }} job{{ "" if total == 1 else "s" }}, {{ counts["saved"] }} not sent yet</p>
+    </div>
+    <button type="button" onclick="document.getElementById('add').showModal()">Add a job</button>
+</div></header>
+
+<div class="wrap">
+    <nav class="tabs" aria-label="Status">
+        <a href="/dashboard" {% if not status_filter %}aria-current="page"{% endif %}>All {{ total }}</a>
+        {% for status, count in counts.items() %}
+        <a href="/dashboard?status={{ status }}" {% if status == status_filter %}aria-current="page"{% endif %}>{{ status|capitalize }} {{ count }}</a>
+        {% endfor %}
+    </nav>
+
+    <main class="{{ 'open' if opened else '' }}">
+        <div class="jobs">
+            {% for job in applications %}
+            <a href="/dashboard/{{ job.id }}{{ query }}" {% if app and job.id == app.id %}aria-current="page"{% endif %}>
+                <b>{{ job.company }}</b>
+                <span>{{ job.role }}</span>
+                <span>{{ job.status|capitalize }}{% if job.tailoring_result %}, CV ready{% endif %}</span>
+            </a>
+            {% else %}
+            <p class="muted">{{ "No jobs with this status." if total else "No jobs yet. Add the first one with its job ad." }}</p>
+            {% endfor %}
+        </div>
+        <section class="detail">
+            {% if app %}{% include "dashboard/_job.html" %}{% endif %}
+        </section>
+    </main>
+</div>
+
+{% include "dashboard/_form_create.html" %}
+{% endblock %}

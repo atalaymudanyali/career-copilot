@@ -1,0 +1,55 @@
+<a class="button back" href="/dashboard{{ query }}">All jobs</a>
+<div class="top">
+    <div>
+        <h2>{{ app.role }}</h2>
+        <p class="muted" style="margin:6px 0 0">{{ app.company }}{% if app.url %}, <a href="{{ app.url }}" target="_blank" rel="noopener">see the posting</a>{% endif %}</p>
+    </div>
+    <div class="row">
+        <select name="status" aria-label="Status" hx-patch="/dashboard/{{ app.id }}" hx-swap="none">
+            {% for status in counts %}
+            <option value="{{ status }}" {% if status == app.status %}selected{% endif %}>{{ status|capitalize }}</option>
+            {% endfor %}
+        </select>
+        <button type="button" class="{{ '' if app.tailoring_result else 'main' }}" hx-post="/dashboard/{{ app.id }}/tailor" hx-swap="none" hx-disabled-elt="this" hx-indicator="#tailoring">
+            {{ "Tailor again" if app.tailoring_result else "Tailor my CV" }}
+        </button>
+        {% if app.tailoring_result %}
+        <a class="button main" href="/dashboard/{{ app.id }}/cv.pdf" target="_blank">Download PDF</a>
+        {% endif %}
+    </div>
+</div>
+<p id="tailoring" class="htmx-indicator muted" role="status">Writing your CV for this job. This can take a minute.</p>
+<p id="failed" class="bad" role="alert" hidden>That did not work. Check that the AI model is running, then try again.</p>
+
+{% if app.tailoring_result %}
+<div id="cv" hx-get="/dashboard/{{ app.id }}/cv-page" hx-trigger="load, cv-changed from:body"><p class="muted">Opening the CV…</p></div>
+{% else %}
+<div class="note"><p>There is no CV for this job yet. Tailoring picks your best lines for the ad and rewords them.</p></div>
+{% endif %}
+
+<div class="folds">
+    <details {% if not app.tailoring_result %}open{% endif %}><summary>Job ad</summary><div class="ad">{{ app.jd_text }}</div></details>
+    {% if app.tailoring_result %}
+    {% set gaps = app.tailoring_result.get("gaps", []) %}
+    {% set covered = app.tailoring_result.get("covered_gaps", []) %}
+    <details><summary>Gaps <span>{{ gaps|length or "none" }}</span></summary><div>
+        {% if gaps %}<ul>{% for gap in gaps %}<li>{{ gap }}</li>{% endfor %}</ul>{% endif %}
+        {% if covered %}
+        <p class="muted">Covered by your experience, so not counted:</p>
+        <ul>{% for item in covered %}<li>{{ item.gap }} <span class="muted">({{ item.covered_by }})</span></li>{% endfor %}</ul>
+        {% endif %}
+    </div></details>
+    <details><summary>Lines, stars and versions <span>{{ versions|length }} version{{ "" if versions|length == 1 else "s" }}</span></summary>
+        <div id="tailoring-section">{% set version = versions[0] if versions else none %}{% include "dashboard/_tailoring_result.html" %}</div>
+    </details>
+    {% endif %}
+    <details {% if app.notes %}open{% endif %}><summary>Notes</summary>{% include "dashboard/_notes_section.html" %}</details>
+    <details><summary>Delete this job</summary><div>
+        <button type="button" class="bad" hx-delete="/dashboard/{{ app.id }}" hx-swap="none" hx-confirm="Delete {{ app.company }}, {{ app.role }}? This cannot be undone.">Delete the job and its CV versions</button>
+    </div></details>
+</div>
+<script>
+document.body.addEventListener('htmx:beforeRequest', () => { document.getElementById('failed').hidden = true });
+for (const failure of ['htmx:responseError', 'htmx:sendError'])
+    document.body.addEventListener(failure, () => { document.getElementById('failed').hidden = false });
+</script>

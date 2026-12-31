@@ -155,20 +155,29 @@ async def test_download_cv_pdf_renders_off_the_event_loop(mock_get, mock_favs, m
 @patch("career_copilot.api.dashboard.build_cv")
 @patch("career_copilot.api.dashboard.list_favorites", return_value=[])
 @patch("career_copilot.api.dashboard.get_application")
-async def test_cv_fit_lists_what_was_left_out(mock_get, mock_favs, mock_build):
+async def test_cv_page_shows_the_cv_and_what_was_left_out(mock_get, mock_favs, mock_build):
     from fastapi.testclient import TestClient
 
     from career_copilot.main import app
-    from career_copilot.services.pdf import CVDocument, PlacedBullet
+    from career_copilot.services.pdf import CVDocument, PlacedBullet, load_cv
 
     mock_get.return_value = _make_application()
     kept = PlacedBullet("Kept", "internship-mobven:bullet:0")
     cut = PlacedBullet("Wrote unit tests", "internship-kkb:bullet:3")
-    mock_build.return_value = CVDocument(b"%PDF", 1, 10, {"internship-mobven": [kept]}, [cut])
+    context = {
+        "cv": load_cv(),
+        "bullets_by_source": {"internship-mobven": ["Kept"]},
+        "projects": [],
+        "why_i_fit": "Good fit",
+    }
+    mock_build.return_value = CVDocument(
+        b"%PDF", 1, 10, {"internship-mobven": [kept]}, [cut], context
+    )
 
-    resp = TestClient(app).get("/dashboard/1/cv-fit")
+    resp = TestClient(app).get("/dashboard/1/cv-page")
 
     assert resp.status_code == 200
-    assert "1 page" in resp.text
-    assert "1 left out to fit" in resp.text
+    assert "Fits on one page" in resp.text
+    assert "<li>Kept</li>" in resp.text
+    assert "1 line left out to fit" in resp.text
     assert "Wrote unit tests" in resp.text

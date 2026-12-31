@@ -74,6 +74,7 @@ class CVDocument:
     text_pt: float
     bullets: dict[str, list[PlacedBullet]]
     left_out: list[PlacedBullet] = field(default_factory=list)
+    context: dict = field(default_factory=dict)  # what cv/_body.html was rendered with
 
 
 def _choose_for_experience(
@@ -195,20 +196,21 @@ def build_cv(
     env = Environment(loader=FileSystemLoader(str(PROJECT_ROOT / "templates")), autoescape=True)
     template = env.get_template("cv/document.html")
 
+    def context(current: dict[str, list[PlacedBullet]]) -> dict:
+        return {
+            "cv": cv,
+            "bullets_by_source": {k: [b.text for b in v] for k, v in current.items()},
+            "projects": projects,
+            "why_i_fit": tailoring_result.get("why_i_fit", ""),
+        }
+
     def render(current: dict[str, list[PlacedBullet]], text_pt: float):
-        html = template.render(
-            cv=cv,
-            bullets_by_source={k: [b.text for b in v] for k, v in current.items()},
-            projects=projects,
-            why_i_fit=tailoring_result.get("why_i_fit", ""),
-            company=company,
-            role=role,
-            text_pt=text_pt,
-        )
-        return HTML(string=html).render()
+        return HTML(string=template.render(**context(current), text_pt=text_pt)).render()
 
     document, text_pt, left_out = _fit_to_one_page(cv, bullets, render)
-    return CVDocument(document.write_pdf(), len(document.pages), text_pt, bullets, left_out)
+    return CVDocument(
+        document.write_pdf(), len(document.pages), text_pt, bullets, left_out, context(bullets)
+    )
 
 
 def generate_cv_pdf(

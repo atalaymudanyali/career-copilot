@@ -11,8 +11,7 @@ Paste a job description, get back your existing experience reordered and rephras
 - **Tailoring versioning** — every tailor run creates a versioned snapshot; browse and compare past versions without losing history
 - **Bullet favorites** — star individual bullets from any version; favorited bullets get priority in PDF generation
 - **Application tracker** — CRUD for job applications with status tracking (saved, applied, interviewing, offered, rejected)
-- **Dashboard** — dark-theme server-rendered UI with Jinja2 + HTMX for managing applications, viewing tailoring results, and filtering by status
-- **Pipeline view** — kanban board that groups applications by status for at-a-glance tracking
+- **One page for each job** — the job list with status tabs beside the CV itself, server-rendered with Jinja2 + HTMX. The CV on the page and the PDF share one template, so they always match
 - **Inline bullet editing** — click any starred bullet to edit its text in place; changes persist to the PDF export
 - **PDF export** — generates a tailored CV as a downloadable PDF; favorited bullets go first, remaining slots filled by relevance
 - **CLI mode** — tailor directly from the terminal without a browser
@@ -50,13 +49,12 @@ The app is available at **http://localhost:8000**.
 
 2. **Open the dashboard** — go to http://localhost:8000/dashboard
 
-3. **Add an application** — click "+ New Application", enter the company, role, and job description
+3. **Add an application** — click "Add a job", enter the company, role, and job ad
 
-4. **Tailor your CV** — open an application and click "Tailor CV for This Job"
+4. **Tailor your CV** — open the job and click "Tailor my CV"; the finished CV appears on the page
 
-5. **Download the PDF** — after tailoring, click "Download Tailored CV (PDF)" to get a formatted CV
+5. **Download the PDF** — click "Download PDF"
 
-6. **View your pipeline** — go to http://localhost:8000/dashboard/pipeline for a kanban view
 
 ### CLI Mode (no Docker needed)
 
@@ -141,9 +139,9 @@ On macOS, it's at `~/Library/Application Support/Claude/claude_desktop_config.js
 | GET | `/health` | Health check (includes Ollama connectivity) |
 | POST | `/ingest` | Embed CV chunks and store in pgvector |
 | POST | `/tailor` | Retrieve relevant chunks and generate tailored bullets |
-| GET | `/dashboard` | Application list with status filters |
-| GET | `/dashboard/pipeline` | Kanban board view |
-| GET | `/dashboard/{id}` | Application detail with inline editing |
+| GET | `/dashboard` | Job list with status tabs; opens the first job |
+| GET | `/dashboard/{id}` | The same page with this job open |
+| GET | `/dashboard/{id}/cv-page` | The CV as HTML, as the PDF has it |
 | GET | `/dashboard/{id}/cv.pdf` | Download tailored CV as PDF |
 | POST | `/api/applications` | Create application (JSON API) |
 | GET | `/api/applications` | List applications (JSON API) |
@@ -190,25 +188,24 @@ career-copilot/
 ├── templates/
 │   ├── base.html                  # Base layout (Tailwind CDN + HTMX)
 │   ├── index.html                 # Landing page
-│   ├── cv/document.html           # CV PDF template (embedded CSS)
+│   ├── cv/document.html           # CV page for the PDF
+│   ├── cv/_body.html, _styles.css # The CV itself, shared by the PDF and the job page
 │   └── dashboard/
-│       ├── list.html              # Application table + filter pills
-│       ├── detail.html            # Application detail + inline editing
-│       ├── pipeline.html          # Kanban board view
-│       ├── 404.html               # Not found page
-│       ├── _app_row.html          # Table row partial (HTMX)
-│       ├── _form_create.html      # Create form partial (HTMX)
-│       ├── _pipeline_card.html    # Pipeline card partial
-│       ├── _tailoring_result.html # Tailoring result partial (HTMX)
+│       ├── desk.html              # Job list, status tabs and the open job
+│       ├── _job.html              # One job: status, CV, job ad, gaps, notes
+│       ├── _cv_page.html          # The CV on the page + what was left out to fit
+│       ├── _tailoring_result.html # Lines, stars and versions (HTMX)
 │       ├── _bullet_star.html      # Star/unstar toggle button
-│       ├── _notes_section.html    # Bullet-style notes with linkify
+│       ├── _notes_section.html    # Notes with clickable links
+│       ├── _form_create.html      # "Add a job" dialog
+│       ├── _frame.html, _style.css # Layout and styles of these pages
 │       ├── favorites.html         # All favorited bullets page
-│       └── _tailor_button.html    # Empty state tailor button
+│       └── 404.html               # Not found page
 ├── alembic/                       # Database migrations
 ├── claude-desktop-config.example.json  # Example MCP config for Claude Desktop
 ├── Dockerfile                     # Multi-stage build with uv + WeasyPrint
 ├── docker-compose.yml             # App + Postgres + pgvector
-└── tests/                         # pytest test suite (186 tests)
+└── tests/                         # pytest test suite (190 tests)
 ```
 
 ## Keeping to Real Experience
@@ -284,7 +281,7 @@ uv run python eval/measure.py report final   # needs no model and no database
 | HTTP | httpx | Async HTTP client for Ollama API |
 | Config | pydantic-settings | Type-safe, env-driven configuration |
 | Container | Docker Compose | One-command deployment |
-| Tests | pytest | 186 tests with mocked external services |
+| Tests | pytest | 190 tests with mocked external services |
 | Lint | Ruff | Fast Python linter and formatter |
 
 ## Roadmap
