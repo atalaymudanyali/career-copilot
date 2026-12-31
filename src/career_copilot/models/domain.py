@@ -95,6 +95,19 @@ class TailoringResult(BaseModel):
     covered_gaps: list[CoveredGap] = []
 
 
+class ProjectBullet(BaseModel):
+    text: str
+    topics: list[str] = []
+
+
+class CVProject(BaseModel):
+    """A project as printed on the CV, with more approved bullets than fit."""
+
+    title: str
+    tech: str
+    bullets: list[ProjectBullet]
+
+
 class ApplicationStatus(StrEnum):
     SAVED = "saved"
     APPLIED = "applied"

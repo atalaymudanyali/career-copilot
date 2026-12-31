@@ -529,6 +529,7 @@ async def _cv_inputs(session: AsyncSession, application) -> tuple[dict, dict]:
     options = {
         "favorite_texts": {f.bullet_text for f in favorites},
         "bullet_limits": application.tailoring_result.get("bullet_limits") or {},
+        "job_text": application.jd_text,
     }
     return result, options
 

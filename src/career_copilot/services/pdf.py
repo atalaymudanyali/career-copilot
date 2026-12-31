@@ -3,8 +3,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
+from pydantic import TypeAdapter
 
-from career_copilot.models.domain import CV, Experience
+from career_copilot.models.domain import CV, CVProject, Experience, ProjectBullet
+from career_copilot.services.skills import mentions
 
 logger = logging.getLogger(__name__)
 
@@ -13,33 +15,27 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 # Body text sizes, tried in order. Below 9.5pt a printed CV gets hard to read.
 TEXT_SIZES_PT = (10, 9.75, 9.5)
 
-PERMANENT_PROJECTS = [
-    {
-        "title": "Career Copilot",
-        "tech": "Python, FastAPI, PostgreSQL, pgvector, Docker, MCP",
-        "bullets": [
-            "Built an AI career tool using RAG with pgvector semantic search that"
-            " tailors CV bullets to job descriptions while enforcing source"
-            " traceability on every output through structured validation",
-            "Full-stack containerized application: FastAPI, PostgreSQL + pgvector,"
-            " async SQLAlchemy, HTMX dashboard with versioning and favorites,"
-            " PDF export, and an MCP server with 15 tools for use from"
-            " Claude Desktop",
-        ],
-    },
-    {
-        "title": "AI Triage Pipeline",
-        "tech": "Python, FastAPI, Kafka/Redpanda, PostgreSQL, Docker, Kubernetes",
-        "bullets": [
-            "Event-driven microservices pipeline: a consumer reads support ticket"
-            " events from Kafka (Redpanda), triages them in three fixed LLM steps"
-            " with idempotent writes and dead-letter topic for failed events",
-            "Two deployment paths with full observability: Docker Compose and"
-            " Kubernetes (kind) with Prometheus metrics, pre-built Grafana"
-            " dashboard, React admin UI, and CI via GitHub Actions",
-        ],
-    },
-]
+PROJECT_BULLETS_SHOWN = 2
+
+
+def load_cv_projects() -> list[CVProject]:
+    path = PROJECT_ROOT / "data" / "cv_projects.json"
+    return TypeAdapter(list[CVProject]).validate_json(path.read_text(encoding="utf-8"))
+
+
+def choose_project_bullets(project: CVProject, job_text: str) -> list[str]:
+    """The project's first bullet, which says what it is, then the ones this ad asks for most.
+
+    A bullet scores one point per topic the ad mentions. On a tie the earlier one wins,
+    so the order in the file is the default.
+    """
+
+    def score(bullet: ProjectBullet) -> int:
+        return sum(mentions(job_text, topic) for topic in bullet.topics)
+
+    first, rest = project.bullets[:1], project.bullets[1:]
+    best = sorted(rest, key=score, reverse=True)[: PROJECT_BULLETS_SHOWN - 1]
+    return [bullet.text for bullet in first + best]
 
 
 def load_cv() -> CV:
@@ -158,6 +154,7 @@ def build_cv(
     role: str,
     favorite_texts: set[str] | None = None,
     bullet_limits: dict[str, int] | None = None,
+    job_text: str = "",
 ) -> CVDocument:
     from weasyprint import HTML
 
@@ -173,6 +170,11 @@ def build_cv(
         for exp in cv.experience
     }
 
+    projects = [
+        {"title": p.title, "tech": p.tech, "bullets": choose_project_bullets(p, job_text)}
+        for p in load_cv_projects()
+    ]
+
     env = Environment(loader=FileSystemLoader(str(PROJECT_ROOT / "templates")), autoescape=True)
     template = env.get_template("cv/document.html")
 
@@ -180,7 +182,7 @@ def build_cv(
         html = template.render(
             cv=cv,
             bullets_by_source={k: [b.text for b in v] for k, v in current.items()},
-            permanent_projects=PERMANENT_PROJECTS,
+            projects=projects,
             why_i_fit=tailoring_result.get("why_i_fit", ""),
             company=company,
             role=role,
@@ -198,5 +200,6 @@ def generate_cv_pdf(
     role: str,
     favorite_texts: set[str] | None = None,
     bullet_limits: dict[str, int] | None = None,
+    job_text: str = "",
 ) -> bytes:
-    return build_cv(tailoring_result, company, role, favorite_texts, bullet_limits).pdf
+    return build_cv(tailoring_result, company, role, favorite_texts, bullet_limits, job_text).pdf

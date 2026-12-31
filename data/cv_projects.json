@@ -1,0 +1,87 @@
+[
+  {
+    "title": "Career Copilot",
+    "tech": "Python, FastAPI, PostgreSQL, pgvector, Docker, MCP",
+    "bullets": [
+      {
+        "text": "Built an AI tool that tailors CV bullets to a job description using RAG with pgvector, and rejects any generated bullet that cannot be traced to a real source."
+      },
+      {
+        "text": "Built a code check for AI-written CV text and measured it on 24 made-up job ads: summaries with unsupported claims fell from 11 to 6 of 23.",
+        "topics": [
+          "AI",
+          "LLM",
+          "RAG",
+          "evaluation",
+          "evals",
+          "prompt",
+          "hallucination",
+          "machine learning"
+        ]
+      },
+      {
+        "text": "Exposed it as an MCP server with 15 tools, usable directly from Claude Desktop.",
+        "topics": [
+          "MCP",
+          "Model Context Protocol",
+          "agent",
+          "agentic",
+          "tool calling",
+          "function calling",
+          "Claude"
+        ]
+      },
+      {
+        "text": "Full-stack containerized application: FastAPI, PostgreSQL + pgvector, async SQLAlchemy, HTMX dashboard with versioning and favorites, and PDF export.",
+        "topics": [
+          "full-stack",
+          "full stack",
+          "FastAPI",
+          "SQLAlchemy",
+          "PostgreSQL",
+          "SQL",
+          "Docker",
+          "frontend",
+          "web application"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "AI Triage Pipeline",
+    "tech": "Python, FastAPI, Kafka/Redpanda, PostgreSQL, Docker, Kubernetes",
+    "bullets": [
+      {
+        "text": "Event-driven microservices pipeline: a consumer reads support ticket events from Kafka (Redpanda), triages them in three fixed LLM steps with idempotent writes and dead-letter topic for failed events."
+      },
+      {
+        "text": "Evaluated it on 100 synthetic tickets: 91% category and 85% urgency accuracy, with every output schema-valid, but unsupported claims in 37% of drafted replies.",
+        "topics": [
+          "AI",
+          "LLM",
+          "evaluation",
+          "evals",
+          "prompt",
+          "hallucination",
+          "machine learning"
+        ]
+      },
+      {
+        "text": "Two deployment paths with full observability: Docker Compose and Kubernetes (kind) with Prometheus metrics, pre-built Grafana dashboard, React admin UI, and CI via GitHub Actions.",
+        "topics": [
+          "Docker",
+          "Kubernetes",
+          "DevOps",
+          "CI/CD",
+          "GitHub Actions",
+          "Prometheus",
+          "Grafana",
+          "monitoring",
+          "observability",
+          "cloud",
+          "React"
+        ]
+      }
+    ]
+  }
+]

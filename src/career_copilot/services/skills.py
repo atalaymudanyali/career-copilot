@@ -67,6 +67,10 @@ def _term_pattern(term: str) -> re.Pattern:
     return re.compile(rf"(?<!\w){re.escape(term)}(?:e?s)?(?!\w)", re.IGNORECASE)
 
 
+def mentions(text: str, term: str) -> bool:
+    return bool(_term_pattern(term).search(text))
+
+
 def split_gaps(gaps: list[str], index: dict[str, str]) -> tuple[list[str], list[CoveredGap]]:
     """Separate real gaps from ones the candidate's data already covers."""
     terms = sorted(index, key=len, reverse=True)  # most specific match explains best
