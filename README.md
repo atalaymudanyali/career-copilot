@@ -12,7 +12,8 @@ Paste a job description, get back your existing experience reordered and rephras
 - **Bullet favorites** — star individual bullets from any version; favorited bullets get priority in PDF generation
 - **Application tracker** — CRUD for job applications with status tracking (saved, applied, interviewing, offered, rejected)
 - **One page for each job** — the job list with status tabs beside the CV itself, server-rendered with Jinja2 + HTMX. The CV on the page and the PDF share one template, so they always match
-- **Inline bullet editing** — click any starred bullet to edit its text in place; changes persist to the PDF export
+- **Edit on the CV** — click a line to change it, take it out or put it back, star it, pick the projects, or go back to your own wording. Your changes are stored apart from the AI's text, so each can be undone
+- **Wording check you can see** — when the model claims something your data doesn't mention, the page shows what was refused and why
 - **PDF export** — generates a tailored CV as a downloadable PDF; favorited bullets go first, remaining slots filled by relevance
 - **CLI mode** — tailor directly from the terminal without a browser
 
@@ -142,6 +143,7 @@ On macOS, it's at `~/Library/Application Support/Claude/claude_desktop_config.js
 | GET | `/dashboard` | Job list with status tabs; opens the first job |
 | GET | `/dashboard/{id}` | The same page with this job open |
 | GET | `/dashboard/{id}/cv-page` | The CV as HTML, as the PDF has it |
+| POST | `/dashboard/{id}/cv` | Save one change made on the CV |
 | GET | `/dashboard/{id}/cv.pdf` | Download tailored CV as PDF |
 | POST | `/api/applications` | Create application (JSON API) |
 | GET | `/api/applications` | List applications (JSON API) |
@@ -184,16 +186,19 @@ career-copilot/
 │       ├── applications.py        # Application CRUD operations
 │       ├── tailoring_versions.py  # Tailoring version CRUD
 │       ├── favorites.py           # Bullet favorites service
+│       ├── cv_edits.py            # The candidate's own changes to one CV
 │       └── pdf.py                 # CV template rendering + PDF generation (favorites-aware)
 ├── templates/
 │   ├── base.html                  # Base layout (Tailwind CDN + HTMX)
 │   ├── index.html                 # Landing page
 │   ├── cv/document.html           # CV page for the PDF
 │   ├── cv/_body.html, _styles.css # The CV itself, shared by the PDF and the job page
+│   ├── cv/_line.html, _line_out.html # A line on the job page, and one taken out
 │   └── dashboard/
 │       ├── desk.html              # Job list, status tabs and the open job
 │       ├── _job.html              # One job: status, CV, job ad, gaps, notes
 │       ├── _cv_page.html          # The CV on the page + what was left out to fit
+│       ├── _script.js             # Editing on the CV
 │       ├── _tailoring_result.html # Lines, stars and versions (HTMX)
 │       ├── _bullet_star.html      # Star/unstar toggle button
 │       ├── _notes_section.html    # Notes with clickable links
@@ -205,7 +210,7 @@ career-copilot/
 ├── claude-desktop-config.example.json  # Example MCP config for Claude Desktop
 ├── Dockerfile                     # Multi-stage build with uv + WeasyPrint
 ├── docker-compose.yml             # App + Postgres + pgvector
-└── tests/                         # pytest test suite (190 tests)
+└── tests/                         # pytest test suite (201 tests)
 ```
 
 ## Keeping to Real Experience
@@ -281,7 +286,7 @@ uv run python eval/measure.py report final   # needs no model and no database
 | HTTP | httpx | Async HTTP client for Ollama API |
 | Config | pydantic-settings | Type-safe, env-driven configuration |
 | Container | Docker Compose | One-command deployment |
-| Tests | pytest | 190 tests with mocked external services |
+| Tests | pytest | 201 tests with mocked external services |
 | Lint | Ruff | Fast Python linter and formatter |
 
 ## Roadmap

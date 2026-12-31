@@ -17,10 +17,10 @@
 <!-- Summary -->
 {% if why_i_fit %}
 <div class="section-title">Summary</div>
-<p class="summary-text">{{ why_i_fit }}</p>
+<p class="summary-text"{% if editing %} contenteditable="plaintext-only" role="textbox" aria-label="Summary" data-key="summary" data-old="{{ why_i_fit }}"{% endif %}>{{ why_i_fit }}</p>
 {% elif cv.summary %}
 <div class="section-title">Summary</div>
-<p class="summary-text">{{ cv.summary }}</p>
+<p class="summary-text"{% if editing %} contenteditable="plaintext-only" role="textbox" aria-label="Summary" data-key="summary" data-old="{{ cv.summary }}"{% endif %}>{{ cv.summary }}</p>
 {% endif %}
 
 <!-- Experience -->
@@ -40,9 +40,10 @@
     <div class="exp-context">{{ exp.context }}</div>
     {% endif %}
     <ul class="bullet-list">
-        {% for bullet_text in bullets_by_source[exp.id] %}
-        <li>{{ bullet_text }}</li>
+        {% for line in bullets_by_source[exp.id] %}
+        {% if editing %}{% include "cv/_line.html" %}{% else %}<li>{{ line.text }}</li>{% endif %}
         {% endfor %}
+        {% if editing %}{% for line in taken_out[exp.id] %}{% include "cv/_line_out.html" %}{% endfor %}{% endif %}
     </ul>
 </div>
 {% endfor %}
@@ -54,14 +55,23 @@
 {% for proj in projects %}
 <div class="entry">
     <div class="exp-line1">
+        {% if editing %}
+        <select class="exp-role" data-project aria-label="Project {{ loop.index }}">
+            {% for title in project_titles %}
+            <option {% if title == proj.title %}selected{% elif title in projects|map(attribute="title") %}disabled{% endif %}>{{ title }}</option>
+            {% endfor %}
+        </select>
+        {% else %}
         <span class="exp-role">{{ proj.title }}</span>
+        {% endif %}
         <span class="exp-pipe">|</span>
         <span class="exp-company">{{ proj.tech }}</span>
     </div>
     <ul class="bullet-list">
-        {% for b in proj.bullets %}
-        <li>{{ b }}</li>
+        {% for line in proj.bullets %}
+        {% if editing %}{% include "cv/_line.html" %}{% else %}<li>{{ line.text }}</li>{% endif %}
         {% endfor %}
+        {% if editing %}{% for line in taken_out[proj.source] %}{% include "cv/_line_out.html" %}{% endfor %}{% endif %}
     </ul>
 </div>
 {% endfor %}

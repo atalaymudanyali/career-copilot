@@ -6,6 +6,7 @@ from jinja2 import Environment, FileSystemLoader
 from pydantic import TypeAdapter
 
 from career_copilot.models.domain import CV, CVProject, Experience, ProjectBullet
+from career_copilot.services.cv_edits import line_id
 from career_copilot.services.skills import mentions
 
 logger = logging.getLogger(__name__)
@@ -65,6 +66,12 @@ class PlacedBullet:
     text: str
     source_id: str
     starred: bool = False
+    id: str = ""
+    own: str = ""  # the candidate's own wording, when the line has one
+    kept: bool = False
+
+    def __post_init__(self):
+        self.id = self.id or line_id(self.source_id, self.text)
 
 
 @dataclass
@@ -122,6 +129,23 @@ def _choose_for_experience(
     return chosen + spare[: max(0, missing)]
 
 
+def _own_wording(exp: Experience, source_id: str) -> str:
+    part, _, index = source_id.partition(":")[2].partition(":")
+    if part == "bullet" and index.isdigit() and int(index) < len(exp.bullets):
+        return exp.bullets[int(index)]
+    return exp.context if part == "context" else ""
+
+
+def _apply_edits(lines: list[PlacedBullet], edits: dict) -> tuple[list, list]:
+    """The lines with the candidate's changes, and the ones they took off the CV."""
+    on, off = [], []
+    for line in lines:
+        line.text = edits.get("lines", {}).get(line.id, line.text)
+        line.kept = line.id in edits.get("kept", [])
+        (off if line.id in edits.get("out", []) else on).append(line)
+    return on, off
+
+
 def _next_cut(cv: CV, bullets: dict[str, list[PlacedBullet]], stage: str) -> PlacedBullet | None:
     """Remove and return the least valuable bullet this stage may cut, or None.
 
@@ -132,9 +156,9 @@ def _next_cut(cv: CV, bullets: dict[str, list[PlacedBullet]], stage: str) -> Pla
         floor = exp.min_bullets if stage == "extra" else 1
         if len(placed) <= floor:
             continue
-        if placed[-1].starred and stage != "starred":
-            continue
-        return placed.pop()
+        for i in reversed(range(len(placed))):
+            if stage == "starred" or not (placed[i].starred or placed[i].kept):
+                return placed.pop(i)
     return None
 
 
@@ -173,6 +197,7 @@ def build_cv(
     favorite_texts: set[str] | None = None,
     bullet_limits: dict[str, int] | None = None,
     job_text: str = "",
+    edits: dict | None = None,
 ) -> CVDocument:
     from weasyprint import HTML
 
@@ -188,10 +213,21 @@ def build_cv(
         for exp in cv.experience
     }
 
-    projects = [
-        {"title": p.title, "tech": p.tech, "bullets": choose_project_bullets(p, job_text)}
-        for p in choose_projects(load_cv_projects(), job_text)
-    ]
+    edits = edits or {}
+    taken_out: dict[str, list[PlacedBullet]] = {}
+    for exp in cv.experience:
+        for line in bullets[exp.id]:
+            line.own = _own_wording(exp, line.source_id)
+        bullets[exp.id], taken_out[exp.id] = _apply_edits(bullets[exp.id], edits)
+
+    every_project = load_cv_projects()
+    picked = [p for title in edits.get("projects", []) for p in every_project if p.title == title]
+    projects = []
+    for p in picked or choose_projects(every_project, job_text):
+        source = f"project:{p.title}"
+        lines = [PlacedBullet(t, source, own=t) for t in choose_project_bullets(p, job_text)]
+        lines, taken_out[source] = _apply_edits(lines, edits)
+        projects.append({"title": p.title, "tech": p.tech, "source": source, "bullets": lines})
 
     env = Environment(loader=FileSystemLoader(str(PROJECT_ROOT / "templates")), autoescape=True)
     template = env.get_template("cv/document.html")
@@ -199,18 +235,23 @@ def build_cv(
     def context(current: dict[str, list[PlacedBullet]]) -> dict:
         return {
             "cv": cv,
-            "bullets_by_source": {k: [b.text for b in v] for k, v in current.items()},
+            "bullets_by_source": current,
             "projects": projects,
-            "why_i_fit": tailoring_result.get("why_i_fit", ""),
+            "why_i_fit": edits.get("summary") or tailoring_result.get("why_i_fit", ""),
         }
 
     def render(current: dict[str, list[PlacedBullet]], text_pt: float):
         return HTML(string=template.render(**context(current), text_pt=text_pt)).render()
 
     document, text_pt, left_out = _fit_to_one_page(cv, bullets, render)
-    return CVDocument(
-        document.write_pdf(), len(document.pages), text_pt, bullets, left_out, context(bullets)
-    )
+    for line in left_out:
+        taken_out[line.source_id.split(":")[0]].append(line)
+    page = {
+        **context(bullets),
+        "taken_out": taken_out,
+        "project_titles": [p.title for p in every_project],
+    }
+    return CVDocument(document.write_pdf(), len(document.pages), text_pt, bullets, left_out, page)
 
 
 def generate_cv_pdf(
@@ -220,5 +261,8 @@ def generate_cv_pdf(
     favorite_texts: set[str] | None = None,
     bullet_limits: dict[str, int] | None = None,
     job_text: str = "",
+    edits: dict | None = None,
 ) -> bytes:
-    return build_cv(tailoring_result, company, role, favorite_texts, bullet_limits, job_text).pdf
+    return build_cv(
+        tailoring_result, company, role, favorite_texts, bullet_limits, job_text, edits
+    ).pdf

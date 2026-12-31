@@ -2,6 +2,7 @@ import json
 import logging
 
 from career_copilot.models.domain import (
+    RefusedText,
     SourceChunk,
     TailoredBullet,
     TailoringResult,
@@ -52,6 +53,10 @@ def _final_result(
         why_i_fit=summary,
         gaps=missing,
         covered_gaps=covered,
+        refused=[
+            *(RefusedText(text=bullet.text, reason=reason) for bullet, reason in refused),
+            *(RefusedText(text=text, reason=reason, in_summary=True) for text, reason in dropped),
+        ],
     )
 
 

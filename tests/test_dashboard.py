@@ -207,3 +207,57 @@ async def test_favorites_page_fetches_applications_in_one_call():
     by_ids.assert_awaited_once()
     assert by_ids.await_args.args[1] == {0, 1, 2}
     single.assert_not_called()
+
+
+async def _edit(result, favorites=(), **form):
+    """Run one edit against made-up data. Returns the stored result and the version."""
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    from career_copilot.api.dashboard import dashboard_edit_cv
+
+    job = _job(1, tailored=result)
+    version = SimpleNamespace(id=7, tailoring_result={"why_i_fit": "from the version"})
+    values = {"line": "", "text": "", "old": "", **form}
+    where = "career_copilot.api.dashboard."
+    with (
+        patch(where + "get_application", return_value=job),
+        patch(where + "list_versions", return_value=[version]),
+        patch(where + "get_favorited_texts", return_value=set(favorites)),
+        patch(where + "add_favorite") as add,
+        patch(where + "remove_favorite"),
+        patch(where + "edit_favorite") as edit,
+        patch(where + "dashboard_cv_page", return_value=MagicMock()),
+        patch(where + "store_tailoring_result") as store,
+    ):
+        await dashboard_edit_cv(MagicMock(), 1, session=AsyncMock(), **values)
+    return store.await_args.args[2], version, add, edit
+
+
+@pytest.mark.asyncio
+async def test_an_edit_is_saved_with_the_job_and_its_version():
+    before = {"tailored_bullets": [], "version_id": 7}
+    stored, version, _, _ = await _edit(before, action="text", line="a#1", text="My words")
+
+    assert stored["edits"] == {"lines": {"a#1": "My words"}}
+    assert version.tailoring_result["edits"] == stored["edits"]
+    assert version.tailoring_result["why_i_fit"] == "from the version"
+    assert "edits" not in before
+
+
+@pytest.mark.asyncio
+async def test_editing_a_starred_line_edits_the_star():
+    form = {"action": "text", "line": "a#1", "old": "Old", "text": "New"}
+    stored, _, _, edit = await _edit({"tailored_bullets": []}, ["Old"], **form)
+    assert edit.await_args.args[2:] == ("Old", "New")
+    assert stored["edits"] == {}
+
+
+@pytest.mark.asyncio
+async def test_unstarring_an_edited_line_keeps_its_words():
+    from career_copilot.services.cv_edits import line_id
+
+    result = {"tailored_bullets": [{"text": "AI text", "source_id": "shop:bullet:0"}]}
+    form = {"action": "unstar", "line": "shop:bullet:0#x", "old": "My words"}
+    stored, _, _, _ = await _edit(result, **form)
+    assert stored["edits"]["lines"] == {line_id("shop:bullet:0", "AI text"): "My words"}
