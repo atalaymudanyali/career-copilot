@@ -1,10 +1,13 @@
 <div class="note">
-    <p class="{{ '' if doc.pages == 1 else 'bad' }}">{{ "Fits on one page." if doc.pages == 1 else "Too long: " ~ doc.pages ~ " pages." }}</p>
-    {% if doc.left_out %}
-    <details><summary>{{ doc.left_out|length }} line{{ "" if doc.left_out|length == 1 else "s" }} left out to fit</summary>
-        <ul>{% for line in doc.left_out %}<li>{% if line.starred %}★ {% endif %}{{ line.text }}</li>{% endfor %}</ul>
+    <p class="{{ '' if doc.pages == 1 else 'bad' }}">{{ "Fits on one page." if doc.pages == 1 else "Too long: " ~ doc.pages ~ " pages. Take a line out." }}
+        {% if doc.left_out %}{{ doc.left_out|length }} line{{ "" if doc.left_out|length == 1 else "s" }} left out to fit.{% endif %}
+        <span class="muted">Click any line to edit it. ± shows what changed from your own wording.</span></p>
+    {% if result.refused %}
+    <details><summary>The wording check stepped in {{ result.refused|length }} time{{ "" if result.refused|length == 1 else "s" }}</summary>
+        <ul>{% for item in result.refused %}<li>Your data doesn’t mention “{{ item.reason }}”, so {{ "this sentence was left out" if item.in_summary else "your own wording was put back" }}: <span class="muted">{{ item.text }}</span></li>{% endfor %}</ul>
     </details>
     {% endif %}
+    {% if result.edits %}<p><button type="button" class="link" data-do="reset">Undo all my changes to this CV</button></p>{% endif %}
 </div>
 {% set text_pt = doc.text_pt %}
 <style>{% include "cv/_styles.css" %}</style>

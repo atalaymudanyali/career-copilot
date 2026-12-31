@@ -19,10 +19,10 @@
     </div>
 </div>
 <p id="tailoring" class="htmx-indicator muted" role="status">Writing your CV for this job. This can take a minute.</p>
-<p id="failed" class="bad" role="alert" hidden>That did not work. Check that the AI model is running, then try again.</p>
+<p id="failed" class="bad" role="alert" hidden></p>
 
 {% if app.tailoring_result %}
-<div id="cv" hx-get="/dashboard/{{ app.id }}/cv-page" hx-trigger="load, cv-changed from:body"><p class="muted">Opening the CV…</p></div>
+<div id="cv" data-url="/dashboard/{{ app.id }}/cv" hx-sync="this:queue all" hx-get="/dashboard/{{ app.id }}/cv-page" hx-trigger="load, cv-changed from:body"><p class="muted">Opening the CV…</p></div>
 {% else %}
 <div class="note"><p>There is no CV for this job yet. Tailoring picks your best lines for the ad and rewords them.</p></div>
 {% endif %}
@@ -40,7 +40,7 @@
         {% endif %}
     </div></details>
     <details><summary>Lines, stars and versions <span>{{ versions|length }} version{{ "" if versions|length == 1 else "s" }}</span></summary>
-        <div id="tailoring-section">{% set version = versions[0] if versions else none %}{% include "dashboard/_tailoring_result.html" %}</div>
+        <div id="tailoring-section" {% if version %}hx-get="/dashboard/{{ app.id }}/versions/{{ version.id }}" hx-trigger="stars-changed from:body"{% endif %}>{% include "dashboard/_tailoring_result.html" %}</div>
     </details>
     {% endif %}
     <details {% if app.notes %}open{% endif %}><summary>Notes</summary>{% include "dashboard/_notes_section.html" %}</details>
@@ -48,8 +48,4 @@
         <button type="button" class="bad" hx-delete="/dashboard/{{ app.id }}" hx-swap="none" hx-confirm="Delete {{ app.company }}, {{ app.role }}? This cannot be undone.">Delete the job and its CV versions</button>
     </div></details>
 </div>
-<script>
-document.body.addEventListener('htmx:beforeRequest', () => { document.getElementById('failed').hidden = true });
-for (const failure of ['htmx:responseError', 'htmx:sendError'])
-    document.body.addEventListener(failure, () => { document.getElementById('failed').hidden = false });
-</script>
+<script>{% include "dashboard/_script.js" %}</script>

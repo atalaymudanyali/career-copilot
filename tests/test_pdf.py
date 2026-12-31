@@ -166,7 +166,8 @@ async def test_cv_page_shows_the_cv_and_what_was_left_out(mock_get, mock_favs, m
     cut = PlacedBullet("Wrote unit tests", "internship-kkb:bullet:3")
     context = {
         "cv": load_cv(),
-        "bullets_by_source": {"internship-mobven": ["Kept"]},
+        "bullets_by_source": {"internship-mobven": [kept]},
+        "taken_out": {"internship-kkb": [cut]},
         "projects": [],
         "why_i_fit": "Good fit",
     }
@@ -178,6 +179,7 @@ async def test_cv_page_shows_the_cv_and_what_was_left_out(mock_get, mock_favs, m
 
     assert resp.status_code == 200
     assert "Fits on one page" in resp.text
-    assert "<li>Kept</li>" in resp.text
+    assert ">Kept</span>" in resp.text
     assert "1 line left out to fit" in resp.text
+    assert "<s>Wrote unit tests</s>" in resp.text
     assert "Wrote unit tests" in resp.text

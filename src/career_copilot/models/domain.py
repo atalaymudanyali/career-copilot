@@ -88,11 +88,20 @@ class CoveredGap(BaseModel):
     covered_by: str
 
 
+class RefusedText(BaseModel):
+    """What the wording guard didn't let through, and the word that gave it away."""
+
+    text: str
+    reason: str
+    in_summary: bool = False
+
+
 class TailoringResult(BaseModel):
     tailored_bullets: list[TailoredBullet]
     why_i_fit: str = ""
     gaps: list[str] = []
     covered_gaps: list[CoveredGap] = []
+    refused: list[RefusedText] = []
 
 
 class ProjectBullet(BaseModel):

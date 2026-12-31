@@ -1,0 +1,12 @@
+{% set changed = line.own and line.own != line.text %}
+<li class="line" data-line="{{ line.id }}">
+    {% if changed %}<button type="button" class="tool compare" data-compare aria-expanded="false" aria-label="What changed?" title="What changed?">±</button>{% endif %}
+    <span contenteditable="plaintext-only" role="textbox" aria-label="CV line" data-key="{{ line.id }}" data-old="{{ line.text }}">{{ line.text }}</span>
+    <span class="tools">
+        {% if not line.source_id.startswith("project:") %}
+        <button type="button" class="tool star" data-do="{{ 'unstar' if line.starred else 'star' }}" aria-pressed="{{ 'true' if line.starred else 'false' }}" aria-label="Always keep this line" title="Always keep this line">{{ "★" if line.starred else "☆" }}</button>
+        {% endif %}
+        <button type="button" class="tool" data-do="remove" aria-label="Take this line out" title="Take this line out">✕</button>
+    </span>
+    {% if changed %}<div class="own" hidden><b>Your own wording:</b> {{ line.own }} <button type="button" class="link" data-do="text" data-text="{{ line.own }}">Use my wording</button></div>{% endif %}
+</li>

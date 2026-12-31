@@ -3,8 +3,11 @@
     <button type="button" class="small {{ 'chosen' if is_starred_view else '' }}" hx-get="/dashboard/{{ app.id }}/starred" hx-target="#tailoring-section">★ Starred</button>
     {% for v in versions|reverse %}
     <button type="button" class="small {{ 'chosen' if version and not is_starred_view and v.id == version.id else '' }}" hx-get="/dashboard/{{ app.id }}/versions/{{ v.id }}" hx-target="#tailoring-section"
-            title="{{ v.created_at.strftime('%b %d, %Y at %H:%M') if v.created_at else '' }}">Version {{ v.version_number }}</button>
+            title="{{ v.created_at.strftime('%b %d, %Y at %H:%M') if v.created_at else '' }}">Version {{ v.version_number }}{% if current and v.id == current.id %}, on the CV{% endif %}</button>
     {% endfor %}
+    {% if version and current and version.id != current.id %}
+    <button type="button" class="small main" hx-post="/dashboard/{{ app.id }}/versions/{{ version.id }}/use" hx-swap="none">Put version {{ version.version_number }} on the CV</button>
+    {% endif %}
     {% if version and versions|length > 1 %}
     <button type="button" class="small plain" hx-delete="/dashboard/{{ app.id }}/versions/{{ version.id }}" hx-target="#tailoring-section" hx-confirm="Delete version {{ version.version_number }}? This cannot be undone.">Delete version {{ version.version_number }}</button>
     {% endif %}

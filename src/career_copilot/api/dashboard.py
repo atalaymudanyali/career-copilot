@@ -1,3 +1,6 @@
+import json
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,11 +17,14 @@ from career_copilot.services.applications import (
     store_tailoring_result,
     update_application,
 )
+from career_copilot.services.cv_edits import change, line_id
 from career_copilot.services.favorites import (
+    add_favorite,
     edit_favorite,
     get_favorited_texts,
     list_all_favorites,
     list_favorites,
+    remove_favorite,
     toggle_favorite,
 )
 from career_copilot.services.filenames import content_disposition
@@ -82,9 +88,18 @@ async def _desk(
         "status_filter": status,
     }
     if shown:
-        context["versions"] = await list_versions(session, shown.id)
+        versions = await list_versions(session, shown.id)
+        current = _current_version(shown, versions)
+        context["versions"] = versions
+        context["version"] = context["current"] = current
         context["favorited_texts"] = await get_favorited_texts(session, shown.id)
     return templates.TemplateResponse(request, "dashboard/desk.html", context)
+
+
+def _current_version(application, versions: list):
+    """The version the CV is made from. Older data doesn't name one: that was the latest."""
+    wanted = (application.tailoring_result or {}).get("version_id")
+    return next((v for v in versions if v.id == wanted), versions[0] if versions else None)
 
 
 def _reload(request: Request, url: str) -> Response:
@@ -234,8 +249,8 @@ async def dashboard_tailor(
     old_limits = (application.tailoring_result or {}).get("bullet_limits")
     if old_limits:
         result_dict["bullet_limits"] = old_limits
-    await store_tailoring_result(session, application, result_dict)
-    await create_version(session, application.id, result_dict)
+    version = await create_version(session, application.id, result_dict)
+    await store_tailoring_result(session, application, {**result_dict, "version_id": version.id})
     return _reload(request, f"/dashboard/{application_id}")
 
 
@@ -337,6 +352,7 @@ async def dashboard_starred_bullets(
         {
             "app": ApplicationView(application, starred_result),
             "version": None,
+            "current": _current_version(application, versions),
             "versions": versions,
             "favorited_texts": favorited,
             "is_starred_view": True,
@@ -364,6 +380,7 @@ async def dashboard_use_fit(
     result = dict(application.tailoring_result or {})
     result["why_i_fit"] = version.tailoring_result.get("why_i_fit", "")
     result["gaps"] = version.tailoring_result.get("gaps", [])
+    result["edits"] = change(result.get("edits"), "summary")  # or it would hide this one
     await store_tailoring_result(session, application, result)
 
     favorites = await list_favorites(session, application_id)
@@ -401,6 +418,7 @@ async def dashboard_use_fit(
         {
             "app": ApplicationView(application, starred_result),
             "version": None,
+            "current": _current_version(application, versions),
             "versions": versions,
             "favorited_texts": favorited,
             "is_starred_view": True,
@@ -436,6 +454,7 @@ async def dashboard_version_detail(
         {
             "app": ApplicationView(application, version.tailoring_result),
             "version": version,
+            "current": _current_version(application, versions),
             "versions": versions,
             "favorited_texts": favorited,
             "bullet_limits": bullet_limits,
@@ -458,10 +477,30 @@ async def dashboard_delete_version(
     if not version or version.application_id != application_id:
         return HTMLResponse("Version not found", status_code=404)
 
+    current = _current_version(application, await list_versions(session, application_id))
     await delete_version(session, version)
 
-    latest = await get_latest_version(session, application_id)
-    await store_tailoring_result(session, application, latest.tailoring_result if latest else None)
+    if current and current.id == version_id:
+        latest = await get_latest_version(session, application_id)
+        result = {**latest.tailoring_result, "version_id": latest.id} if latest else None
+        await store_tailoring_result(session, application, result)
+    return _reload(request, f"/dashboard/{application_id}")
+
+
+@router.post("/dashboard/{application_id}/versions/{version_id}/use")
+async def dashboard_use_version(
+    request: Request,
+    application_id: int,
+    version_id: int,
+    session: AsyncSession = Depends(get_session),
+):
+    application = await get_application(session, application_id)
+    version = await get_version(session, version_id)
+    if not application or not version or version.application_id != application_id:
+        return HTMLResponse("Version not found", status_code=404)
+
+    result = {**version.tailoring_result, "version_id": version_id}
+    await store_tailoring_result(session, application, result)
     return _reload(request, f"/dashboard/{application_id}")
 
 
@@ -484,6 +523,7 @@ async def _cv_inputs(session: AsyncSession, application) -> tuple[dict, dict]:
         "favorite_texts": {f.bullet_text for f in favorites},
         "bullet_limits": application.tailoring_result.get("bullet_limits") or {},
         "job_text": application.jd_text,
+        "edits": application.tailoring_result.get("edits") or {},
     }
     return result, options
 
@@ -526,8 +566,64 @@ async def dashboard_cv_page(
         build_cv, result, application.company, application.role, **options
     )
     return templates.TemplateResponse(
-        request, "dashboard/_cv_page.html", {"doc": doc, **doc.context}
+        request,
+        "dashboard/_cv_page.html",
+        {"doc": doc, "result": result, "editing": True, **doc.context},
     )
+
+
+@router.post("/dashboard/{application_id}/cv")
+async def dashboard_edit_cv(
+    request: Request,
+    application_id: int,
+    action: Literal["text", "summary", "remove", "restore", "projects", "star", "unstar", "reset"],
+    line: str = Form(""),
+    text: str = Form(""),
+    old: str = Form(""),
+    session: AsyncSession = Depends(get_session),
+):
+    """Save one change made on the CV itself, and send the CV back.
+
+    The candidate's own words aren't checked by the wording guard: they know what is true.
+    """
+    application = await get_application(session, application_id)
+    if not application or not application.tailoring_result:
+        return HTMLResponse("Application not found or not yet tailored", status_code=404)
+
+    result = dict(application.tailoring_result)
+    edits = dict(result.get("edits") or {})
+    source_id = line.partition("#")[0]
+    if action == "star":
+        # Star what the page shows, so an edited line survives tailoring again.
+        await add_favorite(session, application_id, old, source_id)
+        edits = change(edits, "text", line)
+    elif action == "unstar":
+        await remove_favorite(session, application_id, old)
+        tailored = [b for b in result.get("tailored_bullets", []) if b["source_id"] == source_id]
+        if tailored and old not in [b["text"] for b in tailored]:
+            edits = change(edits, "text", line_id(source_id, tailored[0]["text"]), old)
+    elif action == "projects":
+        edits["projects"] = [str(title) for title in json.loads(text)]
+    elif (
+        action == "text"
+        and text.strip()
+        and old in await get_favorited_texts(session, application_id)
+    ):
+        await edit_favorite(session, application_id, old, " ".join(text.split()))
+    else:
+        edits = change(edits, action, line, text)
+
+    await store_tailoring_result(session, application, {**result, "edits": edits})
+    version = _current_version(application, await list_versions(session, application_id))
+    if version:  # so the changes stay with this version after tailoring again
+        version.tailoring_result = {**version.tailoring_result, "edits": edits}
+        await session.commit()
+        await session.refresh(application)
+
+    response = await dashboard_cv_page(request, application_id, session)
+    if action in ("star", "unstar"):
+        response.headers["HX-Trigger"] = "stars-changed"
+    return response
 
 
 @router.post("/dashboard/{application_id}/bullet-limits")
