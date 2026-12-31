@@ -1,5 +1,63 @@
 [
   {
+    "title": "QuickBytes",
+    "tech": "Go, PostgreSQL, PostGIS, Redis, Kafka (Redpanda), Docker, OpenAPI",
+    "topics": [
+      "backend",
+      "back-end",
+      "Go",
+      "Golang"
+    ],
+    "bullets": [
+      {
+        "text": "Building a food delivery backend where checkout is safe to retry: 10 simultaneous retries of the same order create 1 order and 1 card authorization."
+      },
+      {
+        "text": "Cut nearby-restaurant search over 100k restaurants from 51 ms to 3.6 ms with a PostGIS index, and raised menu throughput 4x (8.5k to 34.8k requests/s) with Redis and HTTP caching.",
+        "topics": [
+          "performance",
+          "PostgreSQL",
+          "SQL",
+          "PostGIS",
+          "Redis",
+          "caching",
+          "cache",
+          "scalable",
+          "scalability",
+          "high traffic",
+          "latency"
+        ]
+      },
+      {
+        "text": "Made order events reliable with a transactional outbox: each event is saved with its order in one PostgreSQL transaction, then published to Redpanda, so orders keep working while the broker is down.",
+        "topics": [
+          "Kafka",
+          "RabbitMQ",
+          "message broker",
+          "message queue",
+          "messaging",
+          "event-driven",
+          "event driven",
+          "microservice",
+          "distributed system"
+        ]
+      },
+      {
+        "text": "Built a live driver location service over UDP and WebSocket, keeping the latest positions in Redis, and measured it with 10,000 simulated couriers at 2,000 pings a second.",
+        "topics": [
+          "real-time",
+          "real time",
+          "WebSocket",
+          "UDP",
+          "streaming",
+          "IoT",
+          "low latency",
+          "networking"
+        ]
+      }
+    ]
+  },
+  {
     "title": "Career Copilot",
     "tech": "Python, FastAPI, PostgreSQL, pgvector, Docker, MCP",
     "bullets": [

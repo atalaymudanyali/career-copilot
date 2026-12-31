@@ -68,6 +68,8 @@ def _term_pattern(term: str) -> re.Pattern:
 
 
 def mentions(text: str, term: str) -> bool:
+    if len(term) <= 2:  # "Go" is a language, "go" is a verb
+        return bool(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text))
     return bool(_term_pattern(term).search(text))
 
 

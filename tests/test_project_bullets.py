@@ -1,5 +1,5 @@
 from career_copilot.models.domain import CVProject
-from career_copilot.services.pdf import choose_project_bullets, load_cv_projects
+from career_copilot.services.pdf import choose_project_bullets, choose_projects, load_cv_projects
 
 PROJECT = CVProject(
     title="Example",
@@ -32,3 +32,21 @@ def test_every_real_project_shows_two_bullets():
     for project in load_cv_projects():
         assert len(choose_project_bullets(project, "")) == 2
         assert all(bullet.topics for bullet in project.bullets[1:])
+
+
+def _titles(job_text):
+    return [project.title for project in choose_projects(load_cv_projects(), job_text)]
+
+
+def test_the_ad_decides_which_two_projects_show():
+    assert _titles("Backend developer, Redis and PostgreSQL")[0] == "QuickBytes"
+    assert _titles("LLM evaluation, prompt work and MCP agents") == [
+        "Career Copilot",
+        "AI Triage Pipeline",
+    ]
+    assert _titles("") == ["QuickBytes", "Career Copilot"]
+
+
+def test_go_the_language_is_not_go_the_verb():
+    ad = "LLM evaluation and agents. You go the extra mile."
+    assert "QuickBytes" not in _titles(ad)
