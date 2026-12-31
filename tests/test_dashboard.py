@@ -23,24 +23,85 @@ def test_index_contains_dashboard_link():
     assert '/dashboard"' in response.text
 
 
-def test_pipeline_route_registered():
+def _job(job_id, status="saved", tailored=None):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        id=job_id,
+        company=f"Company {job_id}",
+        role="Backend <Developer>",
+        status=status,
+        jd_text="Java and PostgreSQL",
+        url=None,
+        notes=None,
+        tailoring_result=tailored,
+    )
+
+
+def _open(path, jobs, **request):
+    """Fetch a page with the real templates and made-up jobs in place of the database."""
+    from unittest.mock import AsyncMock, patch
+
     from fastapi.testclient import TestClient
 
+    from career_copilot.db import get_session
     from career_copilot.main import app
 
-    client = TestClient(app, raise_server_exceptions=False)
-    resp = client.get("/dashboard/pipeline")
-    assert resp.status_code != 404
+    def find(session, job_id):
+        return next((job for job in jobs if job.id == job_id), None)
+
+    app.dependency_overrides[get_session] = lambda: AsyncMock()
+    try:
+        with (
+            patch("career_copilot.api.dashboard.list_applications", return_value=jobs),
+            patch("career_copilot.api.dashboard.get_application", side_effect=find),
+            patch("career_copilot.api.dashboard.list_versions", return_value=[]),
+            patch("career_copilot.api.dashboard.get_favorited_texts", return_value=set()),
+        ):
+            return TestClient(app, follow_redirects=False).request("GET", path, **request)
+    finally:
+        app.dependency_overrides.clear()
 
 
-def test_nav_contains_pipeline_link():
-    from fastapi.testclient import TestClient
+def test_the_list_opens_its_first_job():
+    page = _open("/dashboard", [_job(1), _job(2, "applied")]).text
 
-    from career_copilot.main import app
+    assert "Company 1" in page and "Company 2" in page
+    assert "All 2" in page and "Applied 1" in page
+    assert "Tailor my CV" in page
+    assert "/dashboard/1/cv-page" not in page  # nothing to show before tailoring
+    assert "Backend &lt;Developer&gt;" in page and "<Developer>" not in page
 
-    client = TestClient(app)
-    response = client.get("/")
-    assert '/dashboard/pipeline"' in response.text
+
+def test_a_status_tab_filters_the_list_and_stays_on():
+    page = _open("/dashboard?status=applied", [_job(1), _job(2, "applied")]).text
+
+    assert "Company 1" not in page
+    assert 'href="/dashboard/2?status=applied"' in page
+
+
+def test_an_unknown_status_shows_every_job():
+    assert "Company 1" in _open("/dashboard?status=nonsense", [_job(1)]).text
+
+
+def test_a_tailored_job_shows_its_cv_and_gaps():
+    tailored = {"tailored_bullets": [], "why_i_fit": "Good fit", "gaps": ["Kubernetes"]}
+    page = _open("/dashboard/1", [_job(1, tailored=tailored)]).text
+
+    assert 'hx-get="/dashboard/1/cv-page"' in page
+    assert "Download PDF" in page
+    assert "Kubernetes" in page
+
+
+def test_no_jobs_and_unknown_jobs_have_their_own_pages():
+    assert "No jobs yet" in _open("/dashboard", []).text
+    assert _open("/dashboard/99", []).status_code == 404
+
+
+def test_old_pipeline_links_lead_to_the_list():
+    response = _open("/dashboard/pipeline", [])
+    assert response.status_code == 303
+    assert response.headers["location"] == "/dashboard"
 
 
 async def _call_with_application(handler, application, **kwargs):

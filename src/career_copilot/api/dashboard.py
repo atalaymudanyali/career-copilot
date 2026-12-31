@@ -60,18 +60,53 @@ async def index(request: Request):
     return templates.TemplateResponse(request, "index.html")
 
 
+async def _desk(
+    request: Request, session: AsyncSession, application=None, status: str | None = None
+):
+    """The job list with one job open. Without an application, the list's first job shows."""
+    everything = await list_applications(session)
+    counts = {s.value: 0 for s in ApplicationStatus}
+    for item in everything:
+        counts[item.status] = counts.get(item.status, 0) + 1
+    if status not in counts:
+        status = None
+    listed = [item for item in everything if status is None or item.status == status]
+
+    shown = application or (listed[0] if listed else None)
+    context = {
+        "applications": listed,
+        "app": shown,
+        "opened": application is not None,  # on a phone, show this job and not the list
+        "total": len(everything),
+        "counts": counts,
+        "status_filter": status,
+    }
+    if shown:
+        context["versions"] = await list_versions(session, shown.id)
+        context["favorited_texts"] = await get_favorited_texts(session, shown.id)
+    return templates.TemplateResponse(request, "dashboard/desk.html", context)
+
+
+def _reload(request: Request, url: str) -> Response:
+    """Send the browser to `url`: htmx needs a header, a plain form a redirect."""
+    if request.headers.get("HX-Request") == "true":
+        return Response(headers={"HX-Redirect": url})
+    return RedirectResponse(url=url, status_code=303)
+
+
+def _cv_changed(response: Response) -> Response:
+    """Tell the page to fetch the CV again."""
+    response.headers["HX-Trigger"] = "cv-changed"
+    return response
+
+
 @router.get("/dashboard")
 async def dashboard_list(
     request: Request,
     status: str | None = None,
     session: AsyncSession = Depends(get_session),
 ):
-    applications = await list_applications(session, status)
-    return templates.TemplateResponse(
-        request,
-        "dashboard/list.html",
-        {"applications": applications, "status_filter": status},
-    )
+    return await _desk(request, session, status=status)
 
 
 @router.post("/dashboard")
@@ -84,36 +119,17 @@ async def dashboard_create(
     notes: str | None = Form(None),
     session: AsyncSession = Depends(get_session),
 ):
-    data = ApplicationCreate(company=company, role=role, jd_text=jd_text, url=url, notes=notes)
-    application = await create_application(session, data)
-
-    is_htmx = request.headers.get("HX-Request") == "true"
-    if is_htmx:
-        return templates.TemplateResponse(request, "dashboard/_app_row.html", {"app": application})
-
-    return templates.TemplateResponse(
-        request,
-        "dashboard/list.html",
-        {"applications": await list_applications(session)},
+    data = ApplicationCreate(
+        company=company, role=role, jd_text=jd_text, url=url or None, notes=notes or None
     )
+    application = await create_application(session, data)
+    return _reload(request, f"/dashboard/{application.id}")
 
 
 @router.get("/dashboard/pipeline")
-async def dashboard_pipeline(
-    request: Request,
-    session: AsyncSession = Depends(get_session),
-):
-    all_apps = await list_applications(session)
-    statuses = [s.value for s in ApplicationStatus]
-    apps_by_status: dict[str, list] = {s: [] for s in statuses}
-    for app in all_apps:
-        if app.status in apps_by_status:
-            apps_by_status[app.status].append(app)
-    return templates.TemplateResponse(
-        request,
-        "dashboard/pipeline.html",
-        {"statuses": statuses, "apps_by_status": apps_by_status},
-    )
+async def dashboard_pipeline():
+    """The board became the status tabs; old links still work."""
+    return RedirectResponse(url="/dashboard", status_code=303)
 
 
 @router.get("/dashboard/favorites")
@@ -143,9 +159,9 @@ async def dashboard_toggle_favorite(
     is_favorited = await toggle_favorite(session, application_id, bullet_text, source_id, relevance)
 
     if view == "starred":
-        return await dashboard_starred_bullets(request, application_id, session)
+        return _cv_changed(await dashboard_starred_bullets(request, application_id, session))
 
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         request,
         "dashboard/_bullet_star.html",
         {
@@ -158,30 +174,20 @@ async def dashboard_toggle_favorite(
             "is_favorited": is_favorited,
         },
     )
+    return _cv_changed(response)
 
 
 @router.get("/dashboard/{application_id}")
 async def dashboard_detail(
     request: Request,
     application_id: int,
+    status: str | None = None,
     session: AsyncSession = Depends(get_session),
 ):
     application = await get_application(session, application_id)
     if not application:
         return templates.TemplateResponse(request, "dashboard/404.html", status_code=404)
-    statuses = [s.value for s in ApplicationStatus]
-    versions = await list_versions(session, application_id)
-    favorited = await get_favorited_texts(session, application_id)
-    return templates.TemplateResponse(
-        request,
-        "dashboard/detail.html",
-        {
-            "app": application,
-            "statuses": statuses,
-            "versions": versions,
-            "favorited_texts": favorited,
-        },
-    )
+    return await _desk(request, session, application, status)
 
 
 @router.patch("/dashboard/{application_id}")
@@ -205,18 +211,8 @@ async def dashboard_update(
                 update_fields[field] = None
 
     data = ApplicationUpdate(**update_fields)
-    application = await update_application(session, application, data)
-
-    statuses = [s.value for s in ApplicationStatus]
-    versions = await list_versions(session, application_id)
-    favorited = await get_favorited_texts(session, application_id)
-    ctx = {
-        "app": application,
-        "statuses": statuses,
-        "versions": versions,
-        "favorited_texts": favorited,
-    }
-    return templates.TemplateResponse(request, "dashboard/detail.html", ctx)
+    await update_application(session, application, data)
+    return _reload(request, f"/dashboard/{application_id}")
 
 
 @router.post("/dashboard/{application_id}/tailor")
@@ -239,34 +235,8 @@ async def dashboard_tailor(
     if old_limits:
         result_dict["bullet_limits"] = old_limits
     await store_tailoring_result(session, application, result_dict)
-    version = await create_version(session, application.id, result_dict)
-
-    is_htmx = request.headers.get("HX-Request") == "true"
-    versions = await list_versions(session, application.id)
-    favorited = await get_favorited_texts(session, application_id)
-    if is_htmx:
-        return templates.TemplateResponse(
-            request,
-            "dashboard/_tailoring_result.html",
-            {
-                "app": application,
-                "version": version,
-                "versions": versions,
-                "favorited_texts": favorited,
-            },
-        )
-
-    statuses = [s.value for s in ApplicationStatus]
-    return templates.TemplateResponse(
-        request,
-        "dashboard/detail.html",
-        {
-            "app": application,
-            "statuses": statuses,
-            "versions": versions,
-            "favorited_texts": favorited,
-        },
-    )
+    await create_version(session, application.id, result_dict)
+    return _reload(request, f"/dashboard/{application_id}")
 
 
 @router.post("/dashboard/{application_id}/notes/add")
@@ -425,7 +395,7 @@ async def dashboard_use_fit(
     bullet_limits = result.get("bullet_limits", {})
 
     favorited = await get_favorited_texts(session, application_id)
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         request,
         "dashboard/_tailoring_result.html",
         {
@@ -438,6 +408,7 @@ async def dashboard_use_fit(
             "bullet_limits": bullet_limits,
         },
     )
+    return _cv_changed(response)
 
 
 @router.get("/dashboard/{application_id}/versions/{version_id}")
@@ -490,25 +461,8 @@ async def dashboard_delete_version(
     await delete_version(session, version)
 
     latest = await get_latest_version(session, application_id)
-    if latest:
-        await store_tailoring_result(session, application, latest.tailoring_result)
-        versions = await list_versions(session, application_id)
-        favorited = await get_favorited_texts(session, application_id)
-        return templates.TemplateResponse(
-            request,
-            "dashboard/_tailoring_result.html",
-            {
-                "app": application,
-                "version": latest,
-                "versions": versions,
-                "favorited_texts": favorited,
-            },
-        )
-
-    await store_tailoring_result(session, application, None)
-    return templates.TemplateResponse(
-        request, "dashboard/_tailor_button.html", {"app": application}
-    )
+    await store_tailoring_result(session, application, latest.tailoring_result if latest else None)
+    return _reload(request, f"/dashboard/{application_id}")
 
 
 async def _cv_inputs(session: AsyncSession, application) -> tuple[dict, dict]:
@@ -556,20 +510,24 @@ async def download_cv_pdf(
     )
 
 
-@router.get("/dashboard/{application_id}/cv-fit")
-async def dashboard_cv_fit(
+@router.get("/dashboard/{application_id}/cv-page")
+async def dashboard_cv_page(
     request: Request,
     application_id: int,
     session: AsyncSession = Depends(get_session),
 ):
-    """What fitting to one page did: shown next to the download button."""
+    """The CV exactly as the PDF has it, and what fitting to one page left out."""
     application = await get_application(session, application_id)
     if not application or not application.tailoring_result:
         return HTMLResponse("Application not found or not yet tailored", status_code=404)
 
     result, options = await _cv_inputs(session, application)
-    cv = await run_in_threadpool(build_cv, result, application.company, application.role, **options)
-    return templates.TemplateResponse(request, "dashboard/_cv_fit.html", {"cv": cv})
+    doc = await run_in_threadpool(
+        build_cv, result, application.company, application.role, **options
+    )
+    return templates.TemplateResponse(
+        request, "dashboard/_cv_page.html", {"doc": doc, **doc.context}
+    )
 
 
 @router.post("/dashboard/{application_id}/bullet-limits")
@@ -598,8 +556,10 @@ async def dashboard_set_bullet_limits(
     view = form.get("view", "starred")
     if view == "version":
         version_id = int(form.get("version_id", 0))
-        return await dashboard_version_detail(request, application_id, version_id, session)
-    return await dashboard_starred_bullets(request, application_id, session)
+        response = await dashboard_version_detail(request, application_id, version_id, session)
+    else:
+        response = await dashboard_starred_bullets(request, application_id, session)
+    return _cv_changed(response)
 
 
 @router.post("/dashboard/favorites/edit")
@@ -613,15 +573,16 @@ async def dashboard_edit_favorite(
     new_text = new_text.strip()
     if new_text and new_text != old_text:
         await edit_favorite(session, application_id, old_text, new_text)
-    return await dashboard_starred_bullets(request, application_id, session)
+    return _cv_changed(await dashboard_starred_bullets(request, application_id, session))
 
 
 @router.delete("/dashboard/{application_id}")
 async def dashboard_delete(
+    request: Request,
     application_id: int,
     session: AsyncSession = Depends(get_session),
 ):
     application = await get_application(session, application_id)
     if application:
         await delete_application(session, application)
-    return RedirectResponse(url="/dashboard", status_code=303)
+    return _reload(request, "/dashboard")

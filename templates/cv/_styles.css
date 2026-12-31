@@ -1,0 +1,162 @@
+/* ── Header ── */
+.header {
+    text-align: center;
+    margin-bottom: 4pt;
+}
+
+.header h1 {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #1A1A1A;
+    margin-bottom: 4pt;
+}
+
+.contact-line {
+    font-size: 9.5pt;
+    color: #444;
+}
+
+.contact-line a {
+    color: #1F4E78;
+    text-decoration: underline;
+    font-size: 9.5pt;
+}
+
+.sep {
+    margin: 0 2pt;
+    color: #444;
+}
+
+/* ── Section titles ── */
+.section-title {
+    font-size: 11pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #1F4E78;
+    border-bottom: 1pt solid #1F4E78;
+    padding-top: 1pt;
+    padding-bottom: 2pt;
+    margin-top: 6pt;
+    margin-bottom: 3pt;
+}
+
+/* ── Experience ── */
+.exp-line1 {
+    font-size: 11pt;
+    margin-bottom: 0pt;
+}
+
+.exp-role {
+    font-weight: bold;
+    color: #1A1A1A;
+}
+
+.exp-pipe {
+    color: #444;
+    font-weight: normal;
+    margin: 0 2pt;
+}
+
+.exp-company {
+    color: #1F4E78;
+    font-weight: normal;
+}
+
+.exp-location {
+    color: #444;
+    font-weight: normal;
+    font-size: {{ text_pt }}pt;
+}
+
+.exp-dates {
+    font-size: 9.5pt;
+    font-style: italic;
+    color: #444;
+    margin-bottom: 2pt;
+}
+
+.exp-context {
+    font-size: {{ text_pt }}pt;
+    color: #1A1A1A;
+    margin-bottom: 1pt;
+}
+
+.bullet-list {
+    list-style: none;
+    padding-left: 15pt;
+}
+
+.bullet-list li {
+    margin-bottom: 1pt;
+}
+
+.bullet-list li::before {
+    content: "\2022";
+    display: inline-block;
+    width: 10pt;
+    margin-left: -10pt;
+    color: black;
+}
+
+/* ── Education ── */
+.edu-line1 {
+    font-size: 11pt;
+    margin-bottom: 0pt;
+}
+
+.edu-degree {
+    font-weight: bold;
+    color: #1A1A1A;
+}
+
+.edu-school {
+    color: #1F4E78;
+    font-weight: normal;
+}
+
+.edu-dates {
+    font-size: 9.5pt;
+    font-style: italic;
+    color: #444;
+    margin-bottom: 1pt;
+}
+
+.edu-highlights {
+    list-style: none;
+    padding-left: 15pt;
+    color: #1A1A1A;
+}
+
+.edu-highlights li {
+    margin-bottom: 0pt;
+    text-indent: -12pt;
+}
+
+.edu-highlights li::before {
+    content: "\2022\00a0\00a0";
+    color: black;
+}
+
+/* ── Skills ── */
+.skill-row {
+    font-size: {{ text_pt }}pt;
+    line-height: 1.35;
+    color: #1A1A1A;
+}
+
+.skill-label {
+    font-weight: bold;
+    color: #1A1A1A;
+}
+
+/* ── Summary ── */
+.summary-text {
+    font-size: {{ text_pt }}pt;
+    color: #1A1A1A;
+    line-height: 1.4;
+}
+
+/* ── Spacing ── */
+.entry + .entry {
+    margin-top: 3pt;
+}

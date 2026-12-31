@@ -1,283 +1,80 @@
-<div class="space-y-4">
-    <div class="flex items-center justify-between mb-1">
-        <div class="flex items-center gap-3">
-            <a href="/dashboard/{{ app.id }}/cv.pdf"
-               target="_blank"
-               class="inline-flex items-center gap-2 bg-brand-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-500 transition text-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                Download PDF
-            </a>
-            {% if versions %}
-            <div class="flex items-center gap-1">
-                <button hx-get="/dashboard/{{ app.id }}/starred"
-                        hx-target="#tailoring-section"
-                        hx-swap="innerHTML"
-                        class="w-7 h-7 rounded-md text-sm transition
-                               {% if is_starred_view %}
-                               bg-amber-400/20 text-amber-400
-                               {% else %}
-                               bg-surface-overlay/50 text-amber-400/60 hover:text-amber-400 hover:bg-amber-400/10
-                               {% endif %}"
-                        title="Favorites">&#9733;</button>
-                {% for v in versions|reverse %}
-                <button hx-get="/dashboard/{{ app.id }}/versions/{{ v.id }}"
-                        hx-target="#tailoring-section"
-                        hx-swap="innerHTML"
-                        class="w-7 h-7 rounded-md text-xs font-bold transition
-                               {% if not is_starred_view and version and v.id == version.id %}
-                               bg-brand-500 text-white
-                               {% else %}
-                               bg-surface-overlay/50 text-slate-400 hover:bg-surface-overlay hover:text-white
-                               {% endif %}"
-                        title="{{ v.created_at.strftime('%b %d, %Y at %H:%M') if v.created_at else '' }}">
-                    {{ v.version_number }}
-                </button>
-                {% endfor %}
-            </div>
-            {% endif %}
-            {% if version %}
-            <span class="text-xs text-slate-500 font-mono">
-                v{{ version.version_number }}
-                {% if version.created_at %}
-                &mdash; {{ version.created_at.strftime('%b %d at %H:%M') }}
-                {% endif %}
-            </span>
-            {% elif is_starred_view %}
-            <span class="text-xs text-amber-400/70 font-medium">Favorites</span>
-            {% endif %}
-        </div>
-        <div class="flex items-center gap-2">
-            {% if version and versions|length > 1 %}
-            <button hx-delete="/dashboard/{{ app.id }}/versions/{{ version.id }}"
-                    hx-target="#tailoring-section"
-                    hx-swap="innerHTML"
-                    hx-confirm="Delete version {{ version.version_number }}? This cannot be undone."
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 ring-1 ring-red-500/20 transition"
-                    title="Delete this version">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-                Delete
-            </button>
-            {% endif %}
-            <button hx-post="/dashboard/{{ app.id }}/tailor"
-                    hx-target="#tailoring-section"
-                    hx-swap="innerHTML"
-                    hx-indicator="#tailor-spinner"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-brand-500/10 text-brand-400 hover:bg-brand-500/20 ring-1 ring-brand-500/20 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-                Re-tailor
-            </button>
-            <span id="tailor-spinner" class="htmx-indicator text-sm text-slate-500 ml-2">Tailoring...</span>
-        </div>
-    </div>
-
-    <div hx-get="/dashboard/{{ app.id }}/cv-fit" hx-trigger="load" hx-swap="innerHTML"></div>
-
-    {% set result = app.tailoring_result %}
-
-    <div class="flex items-center justify-between">
-        {% if is_starred_view %}
-        <h2 class="text-sm font-medium text-amber-400/70">Starred Bullets</h2>
-        {% else %}
-        <h2 class="text-sm font-medium text-slate-400">Tailored CV Bullets</h2>
-        {% endif %}
-        <form hx-post="/dashboard/{{ app.id }}/bullet-limits"
-              hx-target="#tailoring-section"
-              hx-swap="innerHTML"
-              class="flex items-center gap-3">
-            {% if is_starred_view %}
-            <input type="hidden" name="view" value="starred">
-            {% elif version %}
-            <input type="hidden" name="view" value="version">
-            <input type="hidden" name="version_id" value="{{ version.id }}">
-            {% endif %}
-            <span class="text-[10px] text-slate-500 uppercase tracking-wider">Max bullets per exp:</span>
-            {% set exp_labels = {"internship-mobven": "Mobven", "internship-kkb": "KKB"} %}
-            {% set default_limits = default_bullet_limits() %}
-            {% set sources = [] %}
-            {% for bullet in result.get("tailored_bullets", []) %}
-                {% set exp = bullet["source_id"].split(":")[0] %}
-                {% if exp != "project" and exp not in sources %}
-                    {% if sources.append(exp) %}{% endif %}
-                {% endif %}
-            {% endfor %}
-            {% for exp_id in sources %}
-            <div class="flex items-center gap-1">
-                <label class="text-xs text-slate-400">{{ exp_labels.get(exp_id, exp_id) }}</label>
-                <select name="limit_{{ exp_id }}"
-                        class="bg-surface-overlay text-slate-200 text-xs rounded border border-slate-600 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-brand-500">
-                    {% for n in range(1, 7) %}
-                    <option value="{{ n }}" {% if (bullet_limits or {}).get(exp_id, default_limits.get(exp_id, 4)) == n %}selected{% endif %}>{{ n }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            {% endfor %}
-            <button type="submit"
-                    class="px-2 py-0.5 text-xs rounded bg-brand-600 text-white hover:bg-brand-500 transition">
-                Apply
-            </button>
-        </form>
-    </div>
-
-    {% if result.get("tailored_bullets") %}
-    <div class="bg-surface rounded-lg border border-slate-700/50 overflow-hidden">
-        <table class="w-full">
-            <thead class="border-b border-slate-700/50">
-                <tr>
-                    <th class="px-2 py-2 w-10"></th>
-                    <th class="text-left px-4 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">Bullet</th>
-                    <th class="text-left px-4 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider w-32">Source</th>
-                    <th class="text-left px-4 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider w-24">Relevance</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for bullet in result["tailored_bullets"] %}
-                <tr class="border-b border-slate-700/30">
-                    <td class="px-2 py-3 text-center">
-                        {% if is_starred_view %}
-                        <form hx-post="/dashboard/favorites/toggle"
-                              hx-target="#tailoring-section"
-                              hx-swap="innerHTML"
-                              class="inline">
-                            <input type="hidden" name="application_id" value="{{ app.id }}">
-                            <input type="hidden" name="bullet_text" value="{{ bullet['text'] }}">
-                            <input type="hidden" name="source_id" value="{{ bullet['source_id'] }}">
-                            <input type="hidden" name="relevance" value="{{ bullet.get('relevance', 'medium') }}">
-                            <input type="hidden" name="view" value="starred">
-                            <button type="submit"
-                                    class="w-7 h-7 rounded-md flex items-center justify-center text-base transition bg-amber-400/20 text-amber-400 hover:bg-amber-400/30"
-                                    title="Remove from favorites">&#9733;</button>
-                        </form>
-                        {% else %}
-                        {% set is_favorited = bullet["text"] in (favorited_texts or []) %}
-                        {% set app_id = app.id %}
-                        {% include "dashboard/_bullet_star.html" %}
-                        {% endif %}
-                    </td>
-                    {% if is_starred_view %}
-                    <td class="px-4 py-3 text-sm text-slate-300">
-                        <div class="bullet-cell">
-                            <form hx-post="/dashboard/favorites/edit"
-                                  hx-target="#tailoring-section"
-                                  hx-swap="innerHTML"
-                                  class="flex items-start gap-2">
-                                <input type="hidden" name="application_id" value="{{ app.id }}">
-                                <input type="hidden" name="old_text" value="{{ bullet['text'] }}">
-                                <span class="bullet-display flex-1 cursor-pointer hover:text-white transition"
-                                      onclick="var c=this.closest('.bullet-cell'),e=c.querySelector('.bullet-edit-area'),b=c.querySelector('.bullet-edit-btn');this.hidden=true;e.hidden=false;b.hidden=true;e.querySelector('textarea').focus()">{{ bullet["text"] }}</span>
-                                <div class="bullet-edit-area flex-1" hidden>
-                                    <textarea name="new_text"
-                                              rows="2"
-                                              class="w-full bg-surface-overlay text-slate-200 text-sm rounded-md border border-slate-600 px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500 resize-none"
-                                              onkeydown="if(event.key==='Escape'){var c=this.closest('.bullet-cell');this.closest('.bullet-edit-area').hidden=true;c.querySelector('.bullet-display').hidden=false;c.querySelector('.bullet-edit-btn').hidden=false}"
-                                    >{{ bullet["text"] }}</textarea>
-                                    <div class="flex gap-1 mt-1 justify-end">
-                                        <button type="button"
-                                                class="px-2 py-0.5 text-xs rounded bg-surface-overlay text-slate-400 hover:text-white transition"
-                                                onclick="var c=this.closest('.bullet-cell');this.closest('.bullet-edit-area').hidden=true;c.querySelector('.bullet-display').hidden=false;c.querySelector('.bullet-edit-btn').hidden=false">
-                                            Cancel
-                                        </button>
-                                        <button type="submit"
-                                                class="px-2 py-0.5 text-xs rounded bg-brand-600 text-white hover:bg-brand-500 transition">
-                                            Save
-                                        </button>
-                                    </div>
-                                </div>
-                                <button type="button"
-                                        class="bullet-edit-btn shrink-0 w-6 h-6 rounded flex items-center justify-center text-slate-500 hover:text-slate-300 hover:bg-surface-overlay transition"
-                                        title="Edit bullet"
-                                        onclick="var c=this.closest('.bullet-cell'),e=c.querySelector('.bullet-edit-area'),d=c.querySelector('.bullet-display');d.hidden=true;e.hidden=false;this.hidden=true;e.querySelector('textarea').focus()">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                                    </svg>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                    {% else %}
-                    <td class="px-4 py-3 text-sm text-slate-300">{{ bullet["text"] }}</td>
-                    {% endif %}
-                    <td class="px-4 py-3 text-xs text-slate-500 font-mono">{{ bullet["source_id"] }}</td>
-                    <td class="px-4 py-3">
-                        {% set rel_colors = {
-                            "high": "bg-green-500/10 text-green-400 ring-green-500/20",
-                            "medium": "bg-amber-500/10 text-amber-400 ring-amber-500/20",
-                            "low": "bg-slate-500/10 text-slate-400 ring-slate-500/20"
-                        } %}
-                        <span class="inline-block px-2 py-1 rounded-full text-xs font-medium ring-1 {{ rel_colors.get(bullet.get('relevance', 'medium'), 'bg-slate-500/10 text-slate-400 ring-slate-500/20') }}">
-                            {{ bullet.get("relevance", "medium") }}
-                        </span>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% elif is_starred_view %}
-    <div class="bg-surface rounded-lg border border-slate-700/50 p-8 text-center">
-        <div class="text-2xl mb-2 text-slate-600">&#9734;</div>
-        <p class="text-sm text-slate-500">No favorites yet — star bullets from your tailoring results</p>
-    </div>
-    {% endif %}
-
-    {% if is_starred_view and version_fits %}
-    <div>
-        <div class="flex items-center gap-2 mb-2">
-            <h3 class="text-sm font-medium text-slate-400">Why I'm a Good Fit</h3>
-            <div class="flex gap-1 items-center">
-                <span class="text-[10px] text-slate-500 mr-0.5">use from v</span>
-                {% for vf in version_fits %}
-                <button hx-post="/dashboard/{{ app.id }}/use-fit/{{ vf.version_id }}"
-                        hx-target="#tailoring-section"
-                        hx-swap="innerHTML"
-                        class="w-5 h-5 rounded text-[10px] font-bold transition cursor-pointer
-                               {% if vf.is_active %}bg-brand-500 text-white{% else %}bg-surface-overlay/50 text-slate-400 hover:bg-surface-overlay hover:text-white{% endif %}"
-                        title="Use Why I'm a Good Fit from version {{ vf.version_number }}">
-                    {{ vf.version_number }}
-                </button>
-                {% endfor %}
-            </div>
-        </div>
-        {% for vf in version_fits %}
-            {% if vf.is_active %}
-            {% if vf.why_i_fit %}
-            <p class="text-sm text-slate-300 bg-brand-500/10 border border-brand-500/20 rounded-lg p-3">{{ vf.why_i_fit }}</p>
-            {% endif %}
-            {% if vf.gaps %}
-            <h3 class="text-sm font-medium text-slate-400 mb-1 mt-3">Gaps to Address</h3>
-            <ul class="list-disc list-inside text-sm text-slate-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                {% for gap in vf.gaps %}
-                <li>{{ gap }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-            {% with covered = vf.covered_gaps %}{% include "dashboard/_covered_gaps.html" %}{% endwith %}
-            {% endif %}
-        {% endfor %}
-    </div>
-    {% else %}
-    {% if result.get("why_i_fit") %}
-    <div>
-        <h3 class="text-sm font-medium text-slate-400 mb-1">Why I'm a Good Fit</h3>
-        <p class="text-sm text-slate-300 bg-brand-500/10 border border-brand-500/20 rounded-lg p-3">{{ result["why_i_fit"] }}</p>
-    </div>
-    {% endif %}
-
-    {% if result.get("gaps") and result["gaps"]|length > 0 %}
-    <div>
-        <h3 class="text-sm font-medium text-slate-400 mb-1">Gaps to Address</h3>
-        <ul class="list-disc list-inside text-sm text-slate-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-            {% for gap in result["gaps"] %}
-            <li>{{ gap }}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
-    {% with covered = result.get("covered_gaps") %}{% include "dashboard/_covered_gaps.html" %}{% endwith %}
+{% set result = app.tailoring_result %}
+<div class="row">
+    <button type="button" class="small {{ 'chosen' if is_starred_view else '' }}" hx-get="/dashboard/{{ app.id }}/starred" hx-target="#tailoring-section">★ Starred</button>
+    {% for v in versions|reverse %}
+    <button type="button" class="small {{ 'chosen' if version and not is_starred_view and v.id == version.id else '' }}" hx-get="/dashboard/{{ app.id }}/versions/{{ v.id }}" hx-target="#tailoring-section"
+            title="{{ v.created_at.strftime('%b %d, %Y at %H:%M') if v.created_at else '' }}">Version {{ v.version_number }}</button>
+    {% endfor %}
+    {% if version and versions|length > 1 %}
+    <button type="button" class="small plain" hx-delete="/dashboard/{{ app.id }}/versions/{{ version.id }}" hx-target="#tailoring-section" hx-confirm="Delete version {{ version.version_number }}? This cannot be undone.">Delete version {{ version.version_number }}</button>
     {% endif %}
 </div>
+
+{% set sources = [] %}
+{% for bullet in result.get("tailored_bullets", []) %}
+    {% set exp = bullet["source_id"].split(":")[0] %}
+    {% if exp in experience_names() and exp not in sources %}{% set _ = sources.append(exp) %}{% endif %}
+{% endfor %}
+{% if sources %}
+<form class="row limits" hx-post="/dashboard/{{ app.id }}/bullet-limits" hx-target="#tailoring-section">
+    {% if is_starred_view %}
+    <input type="hidden" name="view" value="starred">
+    {% elif version %}
+    <input type="hidden" name="view" value="version">
+    <input type="hidden" name="version_id" value="{{ version.id }}">
+    {% endif %}
+    <span class="muted">Most lines on the CV:</span>
+    {% for exp_id in sources %}
+    <label>{{ experience_names()[exp_id] }}
+        <select name="limit_{{ exp_id }}">
+            {% for n in range(1, 7) %}
+            <option {% if (bullet_limits or result.get("bullet_limits") or {}).get(exp_id, default_bullet_limits().get(exp_id, 4)) == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endfor %}
+    <button class="small">Apply</button>
+</form>
+{% endif %}
+
+<ul class="lines">
+    {% for bullet in result.get("tailored_bullets", []) %}
+    <li>
+        {% if is_starred_view %}
+        <form hx-post="/dashboard/favorites/toggle" hx-target="#tailoring-section">
+            <input type="hidden" name="application_id" value="{{ app.id }}">
+            <input type="hidden" name="bullet_text" value="{{ bullet['text'] }}">
+            <input type="hidden" name="source_id" value="{{ bullet['source_id'] }}">
+            <input type="hidden" name="relevance" value="{{ bullet.get('relevance', 'medium') }}">
+            <input type="hidden" name="view" value="starred">
+            <button class="plain star" aria-pressed="true" aria-label="Remove the star" title="Remove the star">★</button>
+        </form>
+        <details><summary>{{ bullet["text"] }}</summary>
+            <form hx-post="/dashboard/favorites/edit" hx-target="#tailoring-section">
+                <input type="hidden" name="application_id" value="{{ app.id }}">
+                <input type="hidden" name="old_text" value="{{ bullet['text'] }}">
+                <textarea name="new_text" rows="3" aria-label="Edit this line">{{ bullet["text"] }}</textarea>
+                <button class="small">Save the line</button>
+            </form>
+        </details>
+        {% else %}
+        {% set is_favorited = bullet["text"] in (favorited_texts or []) %}
+        {% set app_id = app.id %}
+        {% include "dashboard/_bullet_star.html" %}
+        <div>{{ bullet["text"] }}<small>{{ bullet.get("relevance", "medium")|capitalize }} match, from {{ bullet["source_id"] }}</small></div>
+        {% endif %}
+    </li>
+    {% else %}
+    <li><span></span><span class="muted">{{ "No starred lines yet. Star a line in a version to always keep it." if is_starred_view else "This version has no lines." }}</span></li>
+    {% endfor %}
+</ul>
+
+{% if is_starred_view and version_fits %}
+<div class="row" style="margin-top:12px"><span class="muted">Summary from:</span>
+    {% for fit in version_fits %}
+    <button type="button" class="small {{ 'chosen' if fit.is_active else '' }}" hx-post="/dashboard/{{ app.id }}/use-fit/{{ fit.version_id }}" hx-target="#tailoring-section" title="{{ fit.why_i_fit }}">Version {{ fit.version_number }}</button>
+    {% endfor %}
+</div>
+{% elif result.get("why_i_fit") %}
+<p><b>Summary:</b> {{ result["why_i_fit"] }}</p>
+{% endif %}

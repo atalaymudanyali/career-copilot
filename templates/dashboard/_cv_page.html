@@ -1,0 +1,11 @@
+<div class="note">
+    <p class="{{ '' if doc.pages == 1 else 'bad' }}">{{ "Fits on one page." if doc.pages == 1 else "Too long: " ~ doc.pages ~ " pages." }}</p>
+    {% if doc.left_out %}
+    <details><summary>{{ doc.left_out|length }} line{{ "" if doc.left_out|length == 1 else "s" }} left out to fit</summary>
+        <ul>{% for line in doc.left_out %}<li>{% if line.starred %}★ {% endif %}{{ line.text }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+</div>
+{% set text_pt = doc.text_pt %}
+<style>{% include "cv/_styles.css" %}</style>
+<div class="paper" style="font-size:{{ text_pt }}pt">{% include "cv/_body.html" %}</div>
