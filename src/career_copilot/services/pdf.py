@@ -15,12 +15,29 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 # Body text sizes, tried in order. Below 9.5pt a printed CV gets hard to read.
 TEXT_SIZES_PT = (10, 9.75, 9.5)
 
+# A third project costs about three lines of work experience.
+PROJECTS_SHOWN = 2
 PROJECT_BULLETS_SHOWN = 2
 
 
 def load_cv_projects() -> list[CVProject]:
     path = PROJECT_ROOT / "data" / "cv_projects.json"
     return TypeAdapter(list[CVProject]).validate_json(path.read_text(encoding="utf-8"))
+
+
+def choose_projects(projects: list[CVProject], job_text: str) -> list[CVProject]:
+    """The projects whose topics the ad mentions most, printed in file order.
+
+    On a tie the earlier one wins, so the strongest project belongs first in the file.
+    """
+
+    def score(project: CVProject) -> int:
+        topics = {t.lower(): t for t in project.topics}
+        topics |= {t.lower(): t for bullet in project.bullets for t in bullet.topics}
+        return sum(mentions(job_text, topic) for topic in topics.values())
+
+    best = sorted(projects, key=score, reverse=True)[:PROJECTS_SHOWN]
+    return [project for project in projects if project in best]
 
 
 def choose_project_bullets(project: CVProject, job_text: str) -> list[str]:
@@ -172,7 +189,7 @@ def build_cv(
 
     projects = [
         {"title": p.title, "tech": p.tech, "bullets": choose_project_bullets(p, job_text)}
-        for p in load_cv_projects()
+        for p in choose_projects(load_cv_projects(), job_text)
     ]
 
     env = Environment(loader=FileSystemLoader(str(PROJECT_ROOT / "templates")), autoescape=True)

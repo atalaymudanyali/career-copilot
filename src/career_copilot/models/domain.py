@@ -105,6 +105,7 @@ class CVProject(BaseModel):
 
     title: str
     tech: str
+    topics: list[str] = []
     bullets: list[ProjectBullet]
 
 

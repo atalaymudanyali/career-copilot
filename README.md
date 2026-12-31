@@ -131,7 +131,7 @@ On macOS, it's at `~/Library/Application Support/Claude/claude_desktop_config.js
 ### Edit Your CV Data
 
 - **`data/cv.json`** — your structured CV (contact, education, skills, experience)
-- **`data/cv_projects.json`** — the projects printed on the CV, each with a pool of bullets you wrote. The first always shows; the job ad's topics decide the second
+- **`data/cv_projects.json`** — your projects, each with a pool of bullets you wrote. The job ad's topics decide which two projects are printed, and which bullet follows each one's first
 - **`data/projects/*.md`** — one markdown file per project with YAML frontmatter
 
 ## API Endpoints
@@ -208,7 +208,7 @@ career-copilot/
 ├── claude-desktop-config.example.json  # Example MCP config for Claude Desktop
 ├── Dockerfile                     # Multi-stage build with uv + WeasyPrint
 ├── docker-compose.yml             # App + Postgres + pgvector
-└── tests/                         # pytest test suite (184 tests)
+└── tests/                         # pytest test suite (186 tests)
 ```
 
 ## Keeping to Real Experience
@@ -284,7 +284,7 @@ uv run python eval/measure.py report final   # needs no model and no database
 | HTTP | httpx | Async HTTP client for Ollama API |
 | Config | pydantic-settings | Type-safe, env-driven configuration |
 | Container | Docker Compose | One-command deployment |
-| Tests | pytest | 184 tests with mocked external services |
+| Tests | pytest | 186 tests with mocked external services |
 | Lint | Ruff | Fast Python linter and formatter |
 
 ## Roadmap
